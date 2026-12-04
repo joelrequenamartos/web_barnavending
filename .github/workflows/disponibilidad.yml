@@ -1,11 +1,11 @@
-# Cada mañana mira el stock de Mr Nono y marca en la tienda lo que está agotado (o vuelve a haber).
+# Mira el stock de Mr Nono y marca en la tienda lo que está agotado (o vuelve a haber).
 # Si cambia algo, guarda datos/productos.json en main y Vercel publica la web sola.
-# También se puede lanzar a mano: pestaña Actions → «Disponibilidad Mr Nono» → Run workflow.
+# Ya no se ejecuta cada día: desde el 27/11/2026 Mr Nono bloquea con 403 las peticiones desde GitHub.
+# El stock se actualiza a mano desde Chrome (ver scripts/actualizar-disponibilidad.mjs, opción --desde).
+# Se puede seguir lanzando a mano por si vuelve a funcionar: Actions → «Disponibilidad Mr Nono» → Run workflow.
 name: Disponibilidad Mr Nono
 
 on:
-  schedule:
-    - cron: '0 6 * * *'   # 06:00 UTC = 7:00 en invierno / 8:00 en verano (hora de Barcelona)
   workflow_dispatch:
 
 permissions:
