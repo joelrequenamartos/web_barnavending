@@ -1,16 +1,18 @@
 // Tienda online: pinta el catálogo de datos/productos.json, gestiona la cesta y manda el pedido a /api/pedido.
+// También lo cargan las páginas de /cajas-misteriosas: allí no hay catálogo, solo botones con «data-accion».
 // No hay pago en la web: el pedido llega por correo y se cobra después por Bizum o transferencia.
 (function () {
   'use strict';
 
-  var CATALOGO_URL = 'datos/productos.json';
+  var CATALOGO_URL = '/datos/productos.json';
   var CLAVE_CESTA = 'bv-cesta';
   var INSTAGRAM = 'https://ig.me/m/tcgbarnavending';
 
   var JUEGOS = {
     pokemon:    { nombre: 'Pokémon',     icono: '⚡' },
     onepiece:   { nombre: 'One Piece',   icono: '🏴‍☠️' },
-    dragonball: { nombre: 'Dragon Ball', icono: '🐉' }
+    dragonball: { nombre: 'Dragon Ball', icono: '🐉' },
+    misteriosa: { nombre: 'Caja Misteriosa', icono: '🎁' }
   };
   var IDIOMAS = { ES: '🇪🇸 Español', JP: '🇯🇵 Japonés', KR: '🇰🇷 Coreano', EN: '🇬🇧 Inglés' };
   // secciones del catálogo, en este orden
@@ -24,8 +26,8 @@
   var VARIANTES = { sobre: 'Sobre', caja: 'Caja', bundle: 'Bundle' };
 
   var $ = function (id) { return document.getElementById(id); };
-  var catalogoEl = $('catalogo');
-  if (!catalogoEl) return;
+  var catalogoEl = $('catalogo'); // solo en tienda.html
+  if (!$('cesta')) return;
 
   var datos = null;          // contenido de productos.json
   var porId = {};            // id → producto
@@ -42,6 +44,8 @@
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  // rutas de foto absolutas: la cesta también se ve desde /cajas-misteriosas/…
+  function rutaFoto(f) { return /^(https?:|\/)/.test(f) ? f : '/' + f; }
   function leerCesta() {
     try { return JSON.parse(localStorage.getItem(CLAVE_CESTA)) || {}; } catch (e) { return {}; }
   }
@@ -69,27 +73,29 @@
     var gratisDesde = centimos(e.gratisDesde || 0);
     var envio = ls.length && subtotal < gratisDesde ? centimos(e.precio || 0) : 0;
     var minimo = Number(datos.minimoSobres) || 0, minimoAniv = Number(datos.minimoSobresAniversario) || minimo;
-    var minimoOk = !ls.length || sobres >= minimo || aniversario >= minimoAniv;
+    var exento = ls.some(function (l) { return l.p.exentoMinimo; }); // las cajas misteriosas valen solas
+    var minimoOk = !ls.length || exento || sobres >= minimo || aniversario >= minimoAniv;
     return { lineas: ls, unidades: unidades, subtotal: subtotal, envio: envio, total: subtotal + envio,
       sobres: sobres, aniversario: aniversario, minimoOk: minimoOk, faltaGratis: Math.max(0, gratisDesde - subtotal) };
   }
   function nombreLinea(p) {
+    if (p.variante === 'misteriosa') return p.nombre;
     return p.nombre + ' · ' + (p.variante === 'sobre' ? 'sobre' : p.detalle.toLowerCase()) + (p.idioma ? ' (' + p.idioma + ')' : '');
   }
 
   // ── catálogo ───────────────────────────────────────
   function fotoHTML(p) {
     var j = JUEGOS[p.juego] || JUEGOS.pokemon;
-    if (p.foto) return '<img src="' + esc(p.foto) + '" alt="' + esc(p.nombre) + '" loading="lazy" />';
+    if (p.foto) return '<img src="' + esc(rutaFoto(p.foto)) + '" alt="' + esc(p.nombre) + '" loading="lazy" />';
     return '<div class="prod-sinfoto prod-sinfoto--' + esc(p.juego) + '">' +
       '<span class="prod-sinfoto-icono" aria-hidden="true">' + j.icono + '</span>' +
       '<span class="prod-sinfoto-txt">Foto próximamente</span></div>';
   }
 
-  function accionHTML(p) {
+  function accionHTML(p, texto) {
     if (!p.disponible) return '<span class="prod-agotado">Agotado</span>';
     var n = cesta[p.id] || 0;
-    if (!n) return '<button type="button" class="prod-add" data-add="' + esc(p.id) + '">Añadir</button>';
+    if (!n) return '<button type="button" class="prod-add" data-add="' + esc(p.id) + '">' + esc(texto || 'Añadir') + '</button>';
     return '<div class="prod-stepper" role="group" aria-label="Cantidad de ' + esc(nombreLinea(p)) + '">' +
       '<button type="button" data-menos="' + esc(p.id) + '" aria-label="Quitar uno">−</button>' +
       '<span aria-live="polite">' + n + '</span>' +
@@ -135,6 +141,7 @@
   }
 
   function pintarCatalogo() {
+    if (!catalogoEl) return;
     var html = '';
     SECCIONES.forEach(function (s) {
       if (filtro !== 'todo' && filtro !== s.juego) return;
@@ -149,12 +156,24 @@
 
   // vuelve a pintar solo la tarjeta de una colección (al cambiar de variante o de cantidad)
   function pintarTarjeta(grupo) {
+    if (!catalogoEl) return;
     var el = catalogoEl.querySelector('.prod[data-grupo="' + CSS.escape(grupo) + '"]');
     if (el && porGrupo[grupo]) el.outerHTML = tarjetaHTML(porGrupo[grupo]);
   }
-  function pintarAccion(id) { if (porId[id]) pintarTarjeta(porId[id].grupo); }
+  function pintarAccion(id) { if (porId[id]) pintarTarjeta(porId[id].grupo); pintarSueltas(id); }
 
-  catalogoEl.addEventListener('click', function (e) {
+  // Botones sueltos (páginas de cajas misteriosas): <div data-accion="id" data-texto="Añadir al carrito">
+  function pintarSueltas(id) {
+    document.querySelectorAll(id ? '[data-accion="' + CSS.escape(id) + '"]' : '[data-accion]').forEach(function (el) {
+      var p = porId[el.getAttribute('data-accion')];
+      if (!p) return;
+      el.innerHTML = accionHTML(p, el.getAttribute('data-texto'));
+      var caja = el.closest('[data-producto]');
+      if (caja) caja.classList.toggle('is-agotado', !p.disponible);
+    });
+  }
+
+  if (catalogoEl) catalogoEl.addEventListener('click', function (e) {
     var b = e.target.closest('[data-variante]');
     if (!b) return;
     var id = b.getAttribute('data-variante'), p = porId[id];
@@ -193,7 +212,7 @@
     $('cestaLineas').innerHTML = t.lineas.map(function (l) {
       var p = l.p;
       var foto = p.foto
-        ? '<img src="' + esc(p.foto) + '" alt="" />'
+        ? '<img src="' + esc(rutaFoto(p.foto)) + '" alt="" />'
         : '<span class="cesta-thumb-icono" aria-hidden="true">' + (JUEGOS[p.juego] || JUEGOS.pokemon).icono + '</span>';
       return '<li class="cesta-linea">' +
         '<div class="cesta-thumb">' + foto + '</div>' +
@@ -290,9 +309,14 @@
     var id = b.getAttribute('data-add') || b.getAttribute('data-mas') || b.getAttribute('data-menos') || b.getAttribute('data-quitar');
     if (b.hasAttribute('data-quitar')) { cambiar(id, -(cesta[id] || 0)); return; }
     var enCatalogo = !!b.closest('.prod-accion');
+    var suelta = b.closest('[data-accion]');
     cambiar(id, b.hasAttribute('data-menos') ? -1 : 1);
+    if (suelta) {
+      var f = suelta.querySelector(b.hasAttribute('data-menos') ? '[data-menos]' : '[data-mas]') || suelta.querySelector('button');
+      if (f) f.focus();
+    }
     // tras pulsar en el catálogo, el foco vuelve al control que ha sustituido al botón
-    if (enCatalogo && porId[id]) {
+    if (enCatalogo && catalogoEl && porId[id]) {
       var acc = catalogoEl.querySelector('.prod[data-grupo="' + CSS.escape(porId[id].grupo) + '"] .prod-accion');
       var foco = acc && (acc.querySelector(b.hasAttribute('data-menos') ? '[data-menos]' : '[data-mas]') || acc.querySelector('button'));
       if (foco) foco.focus();
@@ -420,6 +444,7 @@
       cesta = {};
       guardarCesta();
       pintarCatalogo();
+      pintarSueltas();
       pintarCesta();
       form.reset();
       setStatus('');
@@ -465,9 +490,10 @@
       guardarCesta();
       if (d.aviso) { var a = $('tiendaAviso'); a.textContent = d.aviso; a.hidden = false; }
       pintarCatalogo();
+      pintarSueltas();
       pintarCesta();
     })
     .catch(function () {
-      catalogoEl.innerHTML = '<p class="tienda-cargando">No se han podido cargar los productos. Recarga la página o escríbenos por <a href="' + INSTAGRAM + '">Instagram</a>.</p>';
+      if (catalogoEl) catalogoEl.innerHTML = '<p class="tienda-cargando">No se han podido cargar los productos. Recarga la página o escríbenos por <a href="' + INSTAGRAM + '">Instagram</a>.</p>';
     });
 })();

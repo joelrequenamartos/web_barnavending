@@ -20,7 +20,7 @@ const MIN_AGE_MS = 5000; // nadie rellena una cesta y un formulario de envío en
 const MAX_AGE_MS = 6 * 60 * 60 * 1000; // el token caduca a las 6 h
 const MAX_LINEAS = 60;
 
-const JUEGOS = { pokemon: 'Pokémon', onepiece: 'One Piece', dragonball: 'Dragon Ball', accesorio: 'Accesorio' };
+const JUEGOS = { pokemon: 'Pokémon', onepiece: 'One Piece', dragonball: 'Dragon Ball', accesorio: 'Accesorio', misteriosa: 'Caja Misteriosa' };
 
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -92,14 +92,16 @@ function montarLineas(items) {
   const aniversario = lineas.reduce((s, l) => s + (l.producto.aniversario ? l.cantidad * (Number(l.producto.sobres) || 1) : 0), 0);
   const minimo = Number(catalogo.minimoSobres) || 0;
   const minimoAniv = Number(catalogo.minimoSobresAniversario) || minimo;
-  if (sobres < minimo && aniversario < minimoAniv) return { error: 'minimo' };
+  // Las cajas misteriosas («exentoMinimo») valen como pedido por sí solas.
+  const exento = lineas.some((l) => l.producto.exentoMinimo);
+  if (!exento && sobres < minimo && aniversario < minimoAniv) return { error: 'minimo' };
   // Envío: precio fijo por debajo de «gratisDesde», gratis a partir de ahí.
   const e = catalogo.envio || {};
   const envio = subtotal < Math.round((Number(e.gratisDesde) || 0) * 100) ? Math.round((Number(e.precio) || 0) * 100) : 0;
   return { lineas, subtotal, envio, total: subtotal + envio };
 }
 
-const nombreLinea = (p) =>
+const nombreLinea = (p) => p.variante === 'misteriosa' ? p.nombre :
   `${p.nombre} · ${p.variante === 'sobre' ? 'sobre' : String(p.detalle || '').toLowerCase()}${p.idioma ? ` (${p.idioma})` : ''}`;
 
 function correoTienda(numero, c, pedido) {
