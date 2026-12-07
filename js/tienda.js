@@ -49,6 +49,8 @@
   var elegida = {};          // grupo → id de la variante que se ve en la tarjeta
   var cesta = leerCesta();   // id → cantidad
   // filtros del catálogo
+  var POR_SECCION = 8;        // colecciones que se ven en cada sección antes de «Ver todo»
+  var abiertas = {};         // secciones desplegadas con «Ver todo»
   var estado = { cat: 'todo', idioma: 'todo', formato: 'todo', q: '', disponibles: false, orden: 'destacado' };
   var ESTADO_INICIAL = JSON.stringify(estado);
   var maxPorProducto = 20;
@@ -262,10 +264,17 @@
       SECCIONES.forEach(function (s) {
         var del = cols.filter(function (c) { return c.items[0].juego === s.juego && (!s.idioma || c.items[0].idioma === s.idioma); });
         if (!del.length) return;
-        html += '<section class="tienda-grupo' + (s.juego === 'misteriosa' ? ' tienda-grupo--cajas' : '') + '"' + (s.id ? ' id="' + s.id + '"' : '') + '>' +
-          '<h2 class="tienda-grupo-titulo">' + s.titulo + ' <span>' + del.length + '</span></h2>' +
+        // con muchas colecciones se ven las primeras y un botón «Ver todo» (salvo si ya se filtra por idioma)
+        var clave = s.juego + '-' + (s.idioma || ''), resto = 0;
+        var plegar = s.juego !== 'misteriosa' && estado.idioma === 'todo' && del.length > POR_SECCION;
+        if (plegar && !abiertas[clave]) { resto = del.length - POR_SECCION; del = del.slice(0, POR_SECCION); }
+        html += '<section class="tienda-grupo' + (s.juego === 'misteriosa' ? ' tienda-grupo--cajas' : '') + '"' + ' id="' + (s.id || 'sec-' + clave) + '">' +
+          '<h2 class="tienda-grupo-titulo">' + s.titulo + ' <span>' + (del.length + resto) + '</span></h2>' +
           (s.sub ? '<p class="tienda-grupo-sub">' + s.sub + '</p>' : '') +
-          '<div class="tienda-grid">' + del.map(function (c) { return tarjetaHTML(c); }).join('') + '</div></section>';
+          '<div class="tienda-grid">' + del.map(function (c) { return tarjetaHTML(c); }).join('') + '</div>' +
+          (plegar ? '<div class="tienda-ver-todo"><button type="button" class="tienda-ver-todo-btn" data-ver-todo="' + clave + '" aria-expanded="' + !resto + '">' +
+            (resto ? 'Ver todo <small>(+' + resto + ')</small>' : 'Ver menos') +
+            '</button></div>' : '') + '</section>';
       });
     } else {
       html = '<section class="tienda-grupo"><div class="tienda-grid">' + ordenar(cols).map(function (c) { return tarjetaHTML(c); }).join('') + '</div></section>';
@@ -325,6 +334,21 @@
     pintarTarjeta(p.grupo);
     var nuevo = zona && zona.querySelector('[data-variante="' + CSS.escape(id) + '"]');
     if (nuevo) nuevo.focus();
+  });
+
+  // «Ver todo» / «Ver menos» de cada sección del catálogo
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ver-todo]');
+    if (!b) return;
+    var clave = b.getAttribute('data-ver-todo'), cerrando = !!abiertas[clave];
+    abiertas[clave] = !cerrando;
+    pintarCatalogo();
+    var sec = $('sec-' + clave), nuevo = sec && sec.querySelector('[data-ver-todo]');
+    if (cerrando && sec) { // vuelve al título de la sección, dejando sitio a la barra fija de arriba
+      var barra = document.querySelector('.tienda-barra'), alto = barra ? barra.getBoundingClientRect().bottom : 0;
+      window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - alto - 24, behavior: 'instant' });
+    }
+    if (nuevo) nuevo.focus({ preventScroll: true });
   });
 
   // ── cesta ──────────────────────────────────────────
