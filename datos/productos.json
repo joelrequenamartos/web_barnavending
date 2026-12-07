@@ -12,7 +12,7 @@
     "aniversario-jp": {"uno": "sobre 30 Aniversario japonés", "varios": "sobres 30 Aniversario japonés", "grupo": "30 Aniversario", "puede": "Colección 30 Aniversario en japonés"},
     "onepiece-jp": {"uno": "sobre One Piece japonés", "varios": "sobres One Piece japonés", "grupo": "One Piece japonés", "puede": "OP14 Heroes of the Blue Sea u OP16 The Time of Battle"},
     "dragonball-jp": {"uno": "sobre Dragon Ball japonés", "varios": "sobres Dragon Ball japonés", "grupo": "Dragon Ball japonés", "puede": "FB02 Fiery Fighting Spirit, FB09 Dual Evolution o Heroes Extra"},
-    "carta-ar": {"uno": "carta AR japonesa en funda + toploader", "varios": "cartas AR japonesas en funda + toploader", "grupo": "Carta AR", "puede": "Carta Art Rare japonesa suelta, protegida con funda y toploader"}
+    "carta-ar": {"uno": "carta AR japonesa en funda", "varios": "cartas AR japonesas en funda", "grupo": "Carta AR", "puede": "Carta Art Rare japonesa suelta, protegida con funda"}
   }},
   "productos": [
     {"id": "30th-celebration-jp-sobre", "grupo": "30th-celebration-jp", "variante": "sobre", "juego": "pokemon", "idioma": "JP", "nombre": "30th Celebration", "detalle": "Sobre suelto", "precio": 15, "sobres": 1, "foto": "imagenes/30th/sobre-30th-celebration.webp", "disponible": true, "mrnono": 1078, "aniversario": true, "etiqueta": "Edición limitada"},
