@@ -28,8 +28,9 @@
   <link rel="stylesheet" href="/css/responsive.css" />
   <link rel="stylesheet" href="/css/cookies.css" />
   <link rel="stylesheet" href="/css/sugerencias.css" />
-  <link rel="stylesheet" href="/css/tienda.css?v=5" />
-  <link rel="stylesheet" href="/css/cajas.css?v=2" />
+  <link rel="stylesheet" href="/css/tienda.css?v=6" />
+  <link rel="stylesheet" href="/css/cajas.css?v=3" />
+  <link rel="stylesheet" href="/css/caja-animada.css?v=1" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -79,9 +80,12 @@
   <main class="tienda cajas caja-ficha" data-producto="caja-misteriosa-variada-media">
     <nav class="caja-migas" aria-label="Estás en"><a href="/tienda.html">Tienda</a> <span aria-hidden="true">›</span> <a href="/tienda.html#cajas">Cajas Misteriosas</a> <span aria-hidden="true">›</span> <span>Caja Misteriosa Variada Media</span></nav>
     <div class="caja-ficha-grid">
-      <div class="caja-ficha-foto">
-        <img src="/imagenes/cajas-misteriosas/variada-media.svg" alt="Caja Misteriosa Variada Media" width="800" height="600" />
-        <span class="prod-etiqueta">Más popular</span>
+      <div>
+        <div class="caja-ficha-foto caja-ficha-foto--animada" role="img" aria-label="Caja Misteriosa Variada Media">
+          <div data-caja="caja-misteriosa-variada-media" data-lugar="ficha"><noscript><img src="/imagenes/cajas-misteriosas/variada-media.svg" alt="" width="800" height="600" /></noscript></div>
+          <span class="prod-etiqueta">Más popular</span>
+        </div>
+        <p class="ca-aviso caja-ficha-aviso">Imagen orientativa: los sobres que se ven son un ejemplo y pueden no ser los que te lleguen. Lo que trae la caja es lo de la lista.</p>
       </div>
       <div class="caja-ficha-info">
         <div class="prod-tags"><span class="prod-tag">🎲 Variada</span><span class="prod-idioma">Media</span></div>
@@ -240,7 +244,8 @@
 
   <script src="/js/navbar.js" defer></script>
   <script src="/js/cookie-consent.js" defer></script>
-  <script src="/js/tienda.js?v=5" defer></script>
+  <script src="/js/caja-animada.js?v=1" defer></script>
+  <script src="/js/tienda.js?v=6" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

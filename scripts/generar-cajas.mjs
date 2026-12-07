@@ -106,7 +106,8 @@ function pagina({ titulo, descripcion, ruta, imagen, jsonld, main }) {
   <link rel="stylesheet" href="/css/cookies.css" />
   <link rel="stylesheet" href="/css/sugerencias.css" />
   <link rel="stylesheet" href="/css/tienda.css?v=${VERSION_JS}" />
-  <link rel="stylesheet" href="/css/cajas.css?v=2" />
+  <link rel="stylesheet" href="/css/cajas.css?v=3" />
+  <link rel="stylesheet" href="/css/caja-animada.css?v=1" />
   <script type="application/ld+json">
 ${JSON.stringify(jsonld, null, 2)}
   </script>
@@ -123,6 +124,7 @@ ${main}
 
   <script src="/js/navbar.js" defer></script>
   <script src="/js/cookie-consent.js" defer></script>
+  <script src="/js/caja-animada.js?v=1" defer></script>
   <script src="/js/tienda.js?v=${VERSION_JS}" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
@@ -159,8 +161,8 @@ function descripcionCaja(p) {
 // ── listado ──
 function tarjeta(p) {
   return `        <article class="prod caja-m${p.disponible ? '' : ' is-agotado'}" data-producto="${esc(p.id)}" data-linea="${esc(p.linea)}">
-          <a class="prod-foto caja-m-foto" href="${url(p)}" tabindex="-1" aria-hidden="true">
-            <img src="/${esc(p.foto)}" alt="" loading="lazy" width="800" height="600" />
+          <a class="prod-foto caja-m-foto caja-m-foto--animada" href="${url(p)}" tabindex="-1" aria-hidden="true">
+            <div data-caja="${esc(p.id)}" data-lugar="lista"><noscript><img src="/${esc(p.foto)}" alt="" width="800" height="600" /></noscript></div>
             ${p.etiqueta ? `<span class="prod-etiqueta">${esc(p.etiqueta)}</span>` : ''}
           </a>
           <div class="prod-cuerpo">
@@ -169,6 +171,7 @@ function tarjeta(p) {
             <p class="prod-detalle">${p.sobres} ${unidad(p)}</p>
             <p class="caja-m-valor">Valor ${eur(p.valor)} <span>· te ahorras ${eur(p.valor - p.precio)}</span></p>
             <a class="caja-m-ver" href="${url(p)}">Ver qué trae →</a>
+            <p class="ca-aviso">Imagen orientativa: los sobres pueden no ser los que te lleguen.</p>
             <div class="prod-pie"><span class="prod-precio">${eur(p.precio)}</span>
               ${accion(p, 'Añadir al carrito')}
             </div>
@@ -228,9 +231,12 @@ function ficha(p) {
   const main = `  <main class="tienda cajas caja-ficha${p.disponible ? '' : ' is-agotado'}" data-producto="${esc(p.id)}">
     <nav class="caja-migas" aria-label="Estás en"><a href="/tienda.html">Tienda</a> <span aria-hidden="true">›</span> <a href="/tienda.html#cajas">Cajas Misteriosas</a> <span aria-hidden="true">›</span> <span>${esc(p.nombre)}</span></nav>
     <div class="caja-ficha-grid">
-      <div class="caja-ficha-foto">
-        <img src="/${esc(p.foto)}" alt="${esc(p.nombre)}" width="800" height="600" />
-        ${p.etiqueta ? `<span class="prod-etiqueta">${esc(p.etiqueta)}</span>` : ''}
+      <div>
+        <div class="caja-ficha-foto caja-ficha-foto--animada" role="img" aria-label="${esc(p.nombre)}">
+          <div data-caja="${esc(p.id)}" data-lugar="ficha"><noscript><img src="/${esc(p.foto)}" alt="" width="800" height="600" /></noscript></div>
+          ${p.etiqueta ? `<span class="prod-etiqueta">${esc(p.etiqueta)}</span>` : ''}
+        </div>
+        <p class="ca-aviso caja-ficha-aviso">Imagen orientativa: los sobres que se ven son un ejemplo y pueden no ser los que te lleguen. Lo que trae la caja es lo de la lista.</p>
       </div>
       <div class="caja-ficha-info">
         <div class="prod-tags"><span class="prod-tag">${LINEAS[p.linea].icono} ${LINEAS[p.linea].nombre}</span><span class="prod-idioma">${TAMANOS[p.tamano]}</span></div>

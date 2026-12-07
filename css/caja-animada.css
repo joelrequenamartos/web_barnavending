@@ -1,0 +1,105 @@
+/* ── CAJA MISTERIOSA ANIMADA ─────────────────────────
+   Caja abierta de la que salen sobres (js/caja-animada.js). Se usa en las tarjetas de la tienda,
+   el banner, la portada y las fichas de /cajas-misteriosas.
+   Todo se mide en --u (1 unidad = 1/180 del ancho de la caja): cambia --u para cambiar el tamaño.
+   Capas: fondo de la caja (interior, luz, solapas) → sobres (recortados por el borde de la
+   abertura, así nacen dentro) → frente de la caja. */
+
+.caja-animada {
+  --u: 1px;
+  --k: 1;
+  --sube: 0;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding-bottom: calc(var(--u) * 10);
+}
+.ca-capas {
+  position: relative;
+  flex: none;
+  width: calc(var(--u) * 180);
+  height: calc(var(--u) * 153);
+}
+.ca-capas > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ca-capas > svg.ca-frente { z-index: 3; }
+.ca-sobres {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  /* solo se ve lo que queda por encima del borde delantero de la abertura */
+  clip-path: polygon(-300% -400%, 400% -400%, 400% 35.3%, 85% 35.3%, 50% 50%, 15% 35.3%, -300% 35.3%);
+}
+.ca-sobre {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * 67);
+  width: calc(var(--u) * 46);
+  height: calc(var(--u) * 84);
+  z-index: var(--z);
+  transform-origin: 50% 100%;
+  transform:
+    translateX(calc(-50% + var(--x) * var(--k) * var(--u)))
+    rotate(calc(var(--a) * var(--k) * 1deg))
+    translateY(calc((var(--r) + var(--sube)) * var(--u) * -1));
+  transition: transform .5s cubic-bezier(.3, 1.5, .5, 1);
+  filter: drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 5) rgba(0,0,0,.5));
+}
+.ca-sobre img { display: block; width: 100%; height: 100%; object-fit: fill; border-radius: calc(var(--u) * 2); }
+.ca-sobre::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: calc(var(--u) * 3);
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.4) 45%, transparent 60%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  transition: background-position .9s;
+}
+/* carta AR suelta (no hay foto): carta holo */
+.ca-carta {
+  width: 100%;
+  height: 86%;
+  margin-top: 14%;
+  border-radius: calc(var(--u) * 4);
+  background: linear-gradient(135deg, #FFD700, #FF8C00 35%, #FF4CA8 60%, #4CC9FF 85%);
+  box-shadow: inset 0 0 0 calc(var(--u) * 3) rgba(255,255,255,.8);
+  display: grid;
+  place-items: center;
+  font: 700 calc(var(--u) * 14) var(--font-display, sans-serif);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,.6);
+}
+
+/* entrada: los sobres esperan dentro de la caja hasta que se ve, y luego suben uno a uno */
+.caja-animada.ca-espera .ca-sobre { transform: translateX(-50%) translateY(calc(var(--u) * 95)); transition: none; }
+.caja-animada.ca-entrando .ca-sobre { transition-duration: .75s; transition-delay: var(--d); }
+
+/* al pasar el ratón: suben y se abren un poco */
+.caja-animada:hover,
+.prod:hover .caja-animada,
+.tienda-banner-cajas:hover .caja-animada,
+.cajas-home-op:hover .caja-animada { --k: 1.2; --sube: 8; }
+.caja-animada:hover .ca-sobre::after,
+.prod:hover .caja-animada .ca-sobre::after { background-position: 0 0; }
+
+/* luz y solapas */
+.ca-solapa { transform-box: view-box; animation: ca-solapa 3.4s ease-in-out infinite; }
+.ca-solapa.izq { transform-origin: 65px 47px; }
+.ca-solapa.der { transform-origin: 135px 47px; animation-delay: .15s; }
+.ca-luz { animation: ca-luz 3.2s ease-in-out infinite; }
+.ca-interrogante { animation: ca-brillo 3.2s ease-in-out infinite; }
+@keyframes ca-solapa { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-4deg); } 86% { transform: rotate(1.5deg); } }
+@keyframes ca-luz { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+@keyframes ca-brillo { 0%, 100% { opacity: .9; } 50% { opacity: 1; filter: drop-shadow(0 0 6px #FFD700); } }
+
+/* aviso de imagen orientativa */
+.ca-aviso { font-size: .72rem; line-height: 1.4; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ca-sobre, .ca-sobre::after { transition: none !important; }
+  .ca-solapa, .ca-luz, .ca-interrogante { animation: none; }
+}

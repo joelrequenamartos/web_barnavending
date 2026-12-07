@@ -28,7 +28,8 @@
   <link rel="stylesheet" href="css/cookies.css" />
   <link rel="stylesheet" href="css/sugerencias.css" />
   <link rel="stylesheet" href="css/tienda.css?v=5" />
-  <link rel="stylesheet" href="css/cajas.css?v=2" />
+  <link rel="stylesheet" href="css/cajas.css?v=3" />
+  <link rel="stylesheet" href="css/caja-animada.css?v=1" />
 </head>
 <body class="pagina-tienda">
 
@@ -100,10 +101,11 @@
           <li><strong>100 €</strong><span>Premium · 18</span></li>
         </ul>
         <button type="button" class="btn-primary" data-ir-cat="misteriosa">Ver las 6 cajas</button>
+        <p class="ca-aviso tbc-aviso">Imágenes orientativas: los sobres que se ven pueden no ser los que te lleguen.</p>
       </div>
-      <div class="tbc-visual" aria-hidden="true">
-        <img src="imagenes/cajas-misteriosas/pokemon-premium.svg" alt="" />
-        <img src="imagenes/cajas-misteriosas/variada-premium.svg" alt="" />
+      <div class="tbc-visual tbc-visual--animada" aria-hidden="true">
+        <div data-caja="caja-misteriosa-pokemon-premium" data-lugar="banner"></div>
+        <div data-caja="caja-misteriosa-variada-premium" data-lugar="banner"></div>
       </div>
     </section>
 
@@ -274,7 +276,8 @@
 
   <script src="js/navbar.js" defer></script>
   <script src="js/cookie-consent.js" defer></script>
-  <script src="js/tienda.js?v=5" defer></script>
+  <script src="js/caja-animada.js?v=1" defer></script>
+  <script src="js/tienda.js?v=6" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

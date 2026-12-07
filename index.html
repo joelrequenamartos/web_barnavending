@@ -100,7 +100,8 @@
   <link rel="stylesheet" href="css/contact.css" />
   <link rel="stylesheet" href="css/footer.css" />
   <link rel="stylesheet" href="css/responsive.css" />
-  <link rel="stylesheet" href="css/cajas.css?v=2" />
+  <link rel="stylesheet" href="css/cajas.css?v=3" />
+  <link rel="stylesheet" href="css/caja-animada.css?v=1" />
   <link rel="stylesheet" href="css/promo-modal.css" />
   <link rel="stylesheet" href="css/faq.css" />
   <link rel="stylesheet" href="css/cookies.css" />
@@ -197,14 +198,15 @@
         <h2 id="cajasHomeTitulo">Cajas <span class="text-grad">Misteriosas</span></h2>
         <p>Sobres precintados y cartas Art Rare japonesas en una caja sorpresa. Siempre recibes más valor del que pagas.</p>
         <a href="/tienda.html#cajas" class="btn-primary">Ver las cajas</a>
+        <p class="ca-aviso" style="margin-top:.8rem">Imágenes orientativas: los sobres que se ven pueden no ser los que te lleguen.</p>
       </div>
       <div class="cajas-home-opciones">
         <a href="/tienda.html#cajas" class="cajas-home-op">
-          <img src="imagenes/cajas-misteriosas/pokemon-media.svg" alt="" loading="lazy" width="800" height="600" />
+          <div class="cajas-home-anim" data-caja="caja-misteriosa-pokemon-media" data-lugar="portada"><noscript><img src="imagenes/cajas-misteriosas/pokemon-media.svg" alt="" width="800" height="600" /></noscript></div>
           <strong>⚡ Pokémon</strong><span>Desde 25 € · 6, 10 o 18 sobres y cartas</span>
         </a>
         <a href="/tienda.html#cajas" class="cajas-home-op">
-          <img src="imagenes/cajas-misteriosas/variada-media.svg" alt="" loading="lazy" width="800" height="600" />
+          <div class="cajas-home-anim" data-caja="caja-misteriosa-variada-media" data-lugar="portada"><noscript><img src="imagenes/cajas-misteriosas/variada-media.svg" alt="" width="800" height="600" /></noscript></div>
           <strong>🎲 Variada</strong><span>Desde 25 € · Pokémon, One Piece y Dragon Ball</span>
         </a>
       </div>
@@ -868,6 +870,7 @@
   <script src="js/promo-modal.js" defer></script>
   <script src="js/cookie-consent.js" defer></script>
   <script src="js/sugerencias.js" defer></script>
+  <script src="js/caja-animada.js?v=1" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

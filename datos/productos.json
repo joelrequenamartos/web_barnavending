@@ -5,14 +5,14 @@
   "maxPorProducto": 20,
   "destacados": ["caja-misteriosa-pokemon-media", "30th-celebration-jp", "caja-misteriosa-variada-media", "30th-celebration-kr", "ninja-spinner-jp", "op16-the-time-of-battle-jp", "dragon-ball-heroes-extra-2-jp", "abyss-eye-jp"],
   "cajasMisteriosas": {"tipos": {
-    "pokemon-kr": {"uno": "sobre Pokémon coreano", "varios": "sobres Pokémon coreano", "grupo": "Pokémon coreano", "puede": "Mega Brave, Nihil Zero o Storm Emerald"},
-    "pokemon-jp": {"uno": "sobre Pokémon japonés", "varios": "sobres Pokémon japonés", "grupo": "Pokémon japonés", "puede": "Mega Brave, Mega Symphonia, Abyss Eye, Nihil Zero o Ninja Spinner"},
-    "pokemon-es": {"uno": "sobre Pokémon español", "varios": "sobres Pokémon español", "grupo": "Pokémon español", "puede": "Llamas Obsidianas"},
-    "aniversario-kr": {"uno": "sobre 30 Aniversario coreano", "varios": "sobres 30 Aniversario coreano", "grupo": "30 Aniversario", "puede": "Colección 30 Aniversario en coreano"},
-    "aniversario-jp": {"uno": "sobre 30 Aniversario japonés", "varios": "sobres 30 Aniversario japonés", "grupo": "30 Aniversario", "puede": "Colección 30 Aniversario en japonés"},
-    "onepiece-jp": {"uno": "sobre One Piece japonés", "varios": "sobres One Piece japonés", "grupo": "One Piece japonés", "puede": "OP14 Heroes of the Blue Sea u OP16 The Time of Battle"},
-    "dragonball-jp": {"uno": "sobre Dragon Ball japonés", "varios": "sobres Dragon Ball japonés", "grupo": "Dragon Ball japonés", "puede": "FB02 Fiery Fighting Spirit, FB09 Dual Evolution o Heroes Extra"},
-    "carta-ar": {"uno": "carta AR japonesa en funda", "varios": "cartas AR japonesas en funda", "grupo": "Carta AR", "puede": "Carta Art Rare japonesa suelta, protegida con funda"}
+    "pokemon-kr": {"uno": "sobre Pokémon coreano", "varios": "sobres Pokémon coreano", "grupo": "Pokémon coreano", "puede": "Mega Brave, Nihil Zero o Storm Emerald", "fotos": ["mega-brave", "nihil-zero", "storm-emerald"]},
+    "pokemon-jp": {"uno": "sobre Pokémon japonés", "varios": "sobres Pokémon japonés", "grupo": "Pokémon japonés", "puede": "Mega Brave, Mega Symphonia, Abyss Eye, Nihil Zero o Ninja Spinner", "fotos": ["mega-symphonia", "abyss-eye", "ninja-spinner", "mega-brave", "nihil-zero"]},
+    "pokemon-es": {"uno": "sobre Pokémon español", "varios": "sobres Pokémon español", "grupo": "Pokémon español", "puede": "Llamas Obsidianas", "fotos": ["llamas-obsidianas"]},
+    "aniversario-kr": {"uno": "sobre 30 Aniversario coreano", "varios": "sobres 30 Aniversario coreano", "grupo": "30 Aniversario", "puede": "Colección 30 Aniversario en coreano", "fotos": ["30th-celebration"]},
+    "aniversario-jp": {"uno": "sobre 30 Aniversario japonés", "varios": "sobres 30 Aniversario japonés", "grupo": "30 Aniversario", "puede": "Colección 30 Aniversario en japonés", "fotos": ["30th-celebration"]},
+    "onepiece-jp": {"uno": "sobre One Piece japonés", "varios": "sobres One Piece japonés", "grupo": "One Piece japonés", "puede": "OP14 Heroes of the Blue Sea u OP16 The Time of Battle", "fotos": ["op14-heroes-of-the-blue-sea", "op16-the-time-of-battle"]},
+    "dragonball-jp": {"uno": "sobre Dragon Ball japonés", "varios": "sobres Dragon Ball japonés", "grupo": "Dragon Ball japonés", "puede": "FB02 Fiery Fighting Spirit, FB09 Dual Evolution o Heroes Extra", "fotos": ["fb02-fiery-fighting-spirit", "fb09-dual-evolution", "dragon-ball-heroes-extra"]},
+    "carta-ar": {"uno": "carta AR japonesa en funda", "varios": "cartas AR japonesas en funda", "grupo": "Carta AR", "puede": "Carta Art Rare japonesa suelta, protegida con funda", "fotos": []}
   }},
   "productos": [
     {"id": "30th-celebration-jp-sobre", "grupo": "30th-celebration-jp", "variante": "sobre", "juego": "pokemon", "idioma": "JP", "nombre": "30th Celebration", "detalle": "Sobre suelto", "precio": 15, "sobres": 1, "foto": "imagenes/30th/sobre-30th-celebration.webp", "disponible": true, "mrnono": 1078, "aniversario": true, "etiqueta": "Edición limitada"},

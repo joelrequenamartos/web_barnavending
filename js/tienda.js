@@ -141,7 +141,8 @@
     var cartas = (p.contenido || []).some(function (c) { return c.tipo === 'carta-ar'; });
     return '<article class="prod caja-m' + (destacada ? ' prod--destacado' : '') + (p.disponible ? '' : ' is-agotado') +
       '" data-grupo="' + esc(p.grupo) + '" data-juego="misteriosa" data-linea="' + esc(p.linea) + '">' +
-      '<a class="prod-foto caja-m-foto" href="' + urlCaja(p) + '" tabindex="-1" aria-hidden="true">' + fotoHTML(p) +
+      '<a class="prod-foto caja-m-foto' + (window.CajaAnimada ? ' caja-m-foto--animada' : '') + '" href="' + urlCaja(p) + '" tabindex="-1" aria-hidden="true">' +
+        (window.CajaAnimada ? window.CajaAnimada.html(p, (datos.cajasMisteriosas || {}).tipos, destacada ? 'destacados' : 'catalogo') : fotoHTML(p)) +
         (p.etiqueta ? '<span class="prod-etiqueta">' + esc(p.etiqueta) + '</span>' : '') + '</a>' +
       '<div class="prod-cuerpo">' +
         '<div class="prod-tags"><span class="prod-tag">🎁 ' + esc(LINEAS_CAJA[p.linea] || '') + '</span>' +
@@ -150,6 +151,7 @@
         '<p class="prod-detalle">' + p.sobres + (cartas ? ' sobres y cartas' : ' sobres') + cuantos + '</p>' +
         '<p class="caja-m-valor">Valor ' + eurosCorto(centimos(p.valor)) + ' <span>· te ahorras ' + eurosCorto(centimos(p.valor - p.precio)) + '</span></p>' +
         '<a class="caja-m-ver" href="' + urlCaja(p) + '">Ver qué trae →</a>' +
+        '<p class="ca-aviso">Imagen orientativa: los sobres pueden no ser los que te lleguen.</p>' +
         '<div class="prod-pie"><span class="prod-precio">' + euros(centimos(p.precio)) + '</span>' +
         '<div class="prod-accion">' + accionHTML(p) + '</div></div>' +
       '</div></article>';

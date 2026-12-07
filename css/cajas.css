@@ -57,7 +57,7 @@
 }
 @media (min-width: 900px) {
   .caja-ficha-grid { grid-template-columns: 1.05fr 1fr; gap: 3rem; }
-  .caja-ficha-grid .caja-ficha-foto { position: sticky; top: 6.5rem; }
+  .caja-ficha-grid > :first-child { position: sticky; top: 6.5rem; }
 }
 .caja-ficha-foto {
   position: relative;
@@ -223,3 +223,49 @@
 .cajas-home-op img { display: block; width: 100%; height: auto; margin-bottom: .55rem; }
 .cajas-home-op strong { padding: 0 .9rem; color: var(--text); font-family: var(--font-display); }
 .cajas-home-op span { padding: 0 .9rem; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+
+/* ── caja animada (css/caja-animada.css) en cada sitio ──
+   --u en cqw: la caja se ajusta al ancho de su hueco. */
+.caja-m-foto--animada,
+.caja-ficha-foto--animada,
+.cajas-home-anim,
+.tbc-visual--animada { container-type: inline-size; }
+.caja-m-foto--animada {
+  background: radial-gradient(ellipse at 50% 30%, #1D2142 0%, #0A0B16 75%);
+}
+.caja-m-foto--animada .caja-animada { --u: .3cqw; }
+.caja-m-foto--animada .ca-sobre img { padding: 0; object-fit: fill; transform: none !important; }
+.caja-m-foto--animada .prod-etiqueta { z-index: 5; }
+.caja-m.is-agotado .caja-animada,
+.caja-ficha.is-agotado .caja-animada { filter: grayscale(1); opacity: .55; }
+.caja-m .ca-aviso { margin-top: .35rem; font-size: .68rem; }
+
+.caja-ficha-foto--animada {
+  aspect-ratio: 4 / 3;
+  background: radial-gradient(ellipse at 50% 30%, #1D2142 0%, #0A0B16 75%);
+}
+.caja-ficha-foto--animada .caja-animada { --u: .32cqw; }
+.caja-ficha-foto--animada .prod-etiqueta { z-index: 5; }
+.caja-ficha-aviso { margin-top: .6rem; }
+
+.cajas-home-anim {
+  aspect-ratio: 4 / 3;
+  margin-bottom: .55rem;
+  background: radial-gradient(ellipse at 50% 30%, #1D2142 0%, #0A0B16 75%);
+}
+.cajas-home-anim .caja-animada { --u: .3cqw; }
+
+.tbc-visual--animada { display: flex; align-items: flex-end; justify-content: center; gap: 0; }
+.tbc-visual--animada > div { flex: 1; height: 100%; }
+.tbc-visual--animada .caja-animada { --u: .2cqw; }
+.tbc-visual--animada > div:first-child .caja-animada { transform: translateX(6%); }
+.tbc-visual--animada > div:last-child .caja-animada { transform: translateX(-6%); }
+.tbc-aviso { margin-top: .9rem; }
+/* que las reglas de las imágenes de siempre no toquen las fotos de los sobres */
+.tbc-visual--animada img {
+  position: static; width: 100%; height: 100%; border-radius: 0; box-shadow: none;
+  transform: none !important; transition: none;
+}
+.cajas-home-anim img { height: 100%; margin: 0; }
+.caja-ficha-foto--animada > [data-caja],
+.caja-m-foto--animada > [data-caja] { height: 100%; }
