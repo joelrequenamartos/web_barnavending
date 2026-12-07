@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /gestion-pedidos
 
 Sitemap: https://tcgbarnavending.com/sitemap.xml

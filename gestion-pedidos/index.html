@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de pedidos — TCG Barna Vending</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0A0B16" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/variables.css" />
+  <link rel="stylesheet" href="/css/gestion-pedidos.css?v=1" />
+</head>
+<body>
+  <header class="gp-top">
+    <a class="gp-marca" href="/"><img src="/imagenes/logo.png" alt="" /> <span>Gestión de pedidos</span></a>
+    <div class="gp-sesion" id="sesion" hidden>
+      <span id="usuario"></span>
+      <button type="button" class="gp-btn gp-btn--suave" id="salir">Salir</button>
+    </div>
+  </header>
+
+  <!-- ACCESO -->
+  <main class="gp-acceso" id="acceso" hidden>
+    <form class="gp-caja" id="formAcceso" autocomplete="on">
+      <h1>Entrar</h1>
+      <p class="gp-muted">Solo para la tienda. Usa el usuario creado en Supabase.</p>
+      <label>Correo <input type="email" name="email" id="email" required autocomplete="username" /></label>
+      <label>Contraseña <input type="password" name="password" id="password" required autocomplete="current-password" /></label>
+      <p class="gp-error" id="errorAcceso" hidden></p>
+      <button type="submit" class="gp-btn">Entrar</button>
+    </form>
+  </main>
+
+  <!-- PANEL -->
+  <main class="gp-panel" id="panel" hidden>
+    <div class="gp-barra">
+      <div class="gp-estados" id="estados" role="toolbar" aria-label="Filtrar por estado"></div>
+      <div class="gp-barra-der">
+        <input type="search" id="buscar" placeholder="Buscar nº, nombre, correo, teléfono…" aria-label="Buscar pedidos" />
+        <button type="button" class="gp-btn gp-btn--suave" id="recargar" title="Volver a cargar">↻</button>
+      </div>
+    </div>
+    <p class="gp-resumen" id="resumen"></p>
+    <div class="gp-lista" id="lista"></div>
+  </main>
+
+  <p class="gp-aviso" id="aviso" hidden></p>
+
+  <!-- DETALLE -->
+  <div class="gp-fondo" id="fondo" hidden></div>
+  <aside class="gp-detalle" id="detalle" hidden aria-modal="true" role="dialog" aria-labelledby="detTitulo">
+    <div class="gp-det-cab">
+      <div>
+        <h2 id="detTitulo"></h2>
+        <p class="gp-muted" id="detFecha"></p>
+      </div>
+      <button type="button" class="gp-cerrar" id="cerrar" aria-label="Cerrar">×</button>
+    </div>
+    <div class="gp-det-cuerpo" id="detCuerpo"></div>
+  </aside>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="/js/gestion-pedidos.js?v=1"></script>
+</body>
+</html>

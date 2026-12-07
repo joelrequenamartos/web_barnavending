@@ -8,6 +8,9 @@
 //   RESEND_API_KEY  clave de Resend (obligatoria)
 //   CONTACT_TO      destinatario (opcional, por defecto tcgbarnavending@gmail.com)
 //   CONTACT_FROM    remitente (opcional, por defecto onboarding@resend.dev)
+//   SUPABASE_SECRET_KEY  clave secreta de Supabase (opcional): si está, cada pedido se guarda también en la
+//                        tabla «pedidos» (se ve en /gestion-pedidos). Sin ella, solo correo, como antes.
+// El pedido se da por bueno si se guarda en Supabase O llega el correo a la tienda: basta con uno de los dos.
 // El correo de confirmación al cliente solo sale si Resend tiene un dominio verificado y CONTACT_FROM lo usa;
 // con onboarding@resend.dev Resend lo rechaza y el pedido se acepta igualmente.
 import { createHmac, timingSafeEqual, randomInt } from 'node:crypto';
@@ -68,6 +71,38 @@ function tokenValido(token, secret) {
   if (edad > MAX_AGE_MS) return 'token';
   if (edad < MIN_AGE_MS) return 'too-fast';
   return null;
+}
+
+// ── Supabase: guarda el pedido en la tabla «pedidos» (ver supabase-pedidos.sql) ──
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://fyocrikoyetibdivzolw.supabase.co';
+
+async function guardarPedido(numero, c, pedido) {
+  const clave = process.env.SUPABASE_SECRET_KEY;
+  if (!clave) return false;
+  const cabeceras = { apikey: clave, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+  if (clave.startsWith('eyJ')) cabeceras.Authorization = `Bearer ${clave}`; // clave antigua (service_role)
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/pedidos`, {
+      method: 'POST',
+      headers: cabeceras,
+      body: JSON.stringify({
+        numero,
+        nombre: c.nombre, correo: c.correo, telefono: c.telefono, direccion: c.direccion,
+        cp: c.cp, ciudad: c.ciudad, provincia: c.provincia, notas: c.notas || null,
+        lineas: pedido.lineas.map((l) => ({
+          id: l.producto.id, nombre: nombreLinea(l.producto), juego: JUEGOS[l.producto.juego] || l.producto.juego || '',
+          codigo: l.producto.codigo || null, cantidad: l.cantidad, precio: l.precio, total: l.total
+        })),
+        subtotal: pedido.subtotal, descuento: pedido.descuento || 0, codigo: pedido.codigo || null,
+        envio: pedido.envio, total: pedido.total
+      })
+    });
+    if (!r.ok) console.error('Supabase no guardó el pedido', numero, r.status, await r.text().catch(() => ''));
+    return r.ok;
+  } catch (e) {
+    console.error('Supabase no responde', numero, e && e.message);
+    return false;
+  }
 }
 
 // Convierte la cesta del navegador ({id, cantidad}) en líneas con el precio del catálogo.
@@ -227,6 +262,8 @@ export default async function handler(req, res) {
   const numero = numeroPedido();
   const tienda = correoTienda(numero, c, pedido);
 
+  const guardado = await guardarPedido(numero, c, pedido);
+
   try {
     const r = await enviar(secret, {
       to: [process.env.CONTACT_TO || 'tcgbarnavending@gmail.com'],
@@ -237,12 +274,13 @@ export default async function handler(req, res) {
     });
     if (!r.ok) {
       const detail = await r.json().catch(() => ({}));
-      console.error('Resend rechazó el pedido', r.status, detail);
+      console.error('Resend rechazó el pedido', numero, r.status, detail);
       const code = r.status === 403 ? 'resend-destinatario' : r.status === 401 ? 'resend-clave' : `resend-${r.status}`;
-      return res.status(502).json({ ok: false, error: code });
+      if (!guardado) return res.status(502).json({ ok: false, error: code });
     }
   } catch {
-    return res.status(502).json({ ok: false, error: 'send-failed' });
+    console.error('Correo del pedido no enviado', numero);
+    if (!guardado) return res.status(502).json({ ok: false, error: 'send-failed' });
   }
 
   // Confirmación al cliente: si falla (p. ej. sin dominio verificado en Resend), el pedido ya está en tu correo.
