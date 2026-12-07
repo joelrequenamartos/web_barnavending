@@ -82,6 +82,7 @@ function montarLineas(items) {
     const cantidad = Number(it && it.cantidad);
     if (!p || vistas.has(p.id) || !Number.isInteger(cantidad) || cantidad < 1 || cantidad > max) return { error: 'cesta' };
     if (!p.disponible) return { error: 'agotado', producto: p.nombre };
+    if (p.consultar || p.precio == null) return { error: 'cesta' }; // sin precio en la web: se pide por Instagram
     vistas.add(p.id);
     const precio = Math.round(Number(p.precio) * 100);
     lineas.push({ producto: p, cantidad, precio, total: precio * cantidad });

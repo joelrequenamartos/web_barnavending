@@ -110,6 +110,8 @@
 
   function accionHTML(p, texto) {
     if (!p.disponible) return '<span class="prod-agotado">Agotado</span>';
+    // sin precio en la web: se pregunta por Instagram
+    if (p.consultar) return '<a class="prod-add prod-consultar" href="' + INSTAGRAM + '" target="_blank" rel="noopener">Consultar</a>';
     var n = cesta[p.id] || 0;
     if (!n) return '<button type="button" class="prod-add" data-add="' + esc(p.id) + '">' + esc(texto || 'Añadir') + '</button>';
     return '<div class="prod-stepper" role="group" aria-label="Cantidad de ' + esc(nombreLinea(p)) + '">' +
@@ -166,8 +168,8 @@
           var on = q.id === p.id;
           return '<button type="button" role="radio" aria-checked="' + on + '" class="prod-variante' + (on ? ' is-on' : '') +
             (q.disponible ? '' : ' is-agotada') + '" data-variante="' + esc(q.id) + '">' +
-            '<span>' + VARIANTES[q.variante] + (q.variante === 'sobre' ? '' : ' · ' + q.sobres) + '</span>' +
-            '<strong>' + (q.disponible ? euros(centimos(q.precio)) : 'Agotado') + '</strong></button>';
+            '<span>' + esc(q.formato || (VARIANTES[q.variante] + (q.variante === 'sobre' ? '' : ' · ' + q.sobres))) + '</span>' +
+            '<strong>' + (!q.disponible ? 'Agotado' : q.consultar ? 'Consultar' : euros(centimos(q.precio))) + '</strong></button>';
         }).join('') + '</div>'
       : '';
     var cuantos = cesta[p.id] ? ' <span class="prod-encesta">' + cesta[p.id] + ' en la cesta</span>' : '';
@@ -179,8 +181,8 @@
         '<div class="prod-tags">' + tags + '</div>' +
         '<h3 class="prod-nombre">' + esc(p.nombre) + (p.codigo ? ' <small>' + esc(p.codigo) + '</small>' : '') + '</h3>' +
         opciones +
-        '<p class="prod-detalle">' + esc(p.detalle) + (p.variante !== 'sobre' && p.disponible ? ' · ' + euros(Math.round(centimos(p.precio) / p.sobres)) + '/sobre' : '') + cuantos + '</p>' +
-        '<div class="prod-pie"><span class="prod-precio">' + euros(centimos(p.precio)) + '</span>' +
+        '<p class="prod-detalle">' + esc(p.detalle) + (p.variante !== 'sobre' && p.disponible && !p.consultar && p.sobres ? ' · ' + euros(Math.round(centimos(p.precio) / p.sobres)) + '/sobre' : '') + cuantos + '</p>' +
+        '<div class="prod-pie">' + (p.consultar ? '<span class="prod-precio prod-precio--consultar">Precio a consultar</span>' : '<span class="prod-precio">' + euros(centimos(p.precio)) + '</span>') +
         '<div class="prod-accion">' + accionHTML(p) + '</div></div>' +
       '</div></article>';
   }
@@ -220,7 +222,7 @@
     return true;
   }
   function ordenar(cols) {
-    var precio = function (c) { return centimos(variante(c).precio); };
+    var precio = function (c) { var p = variante(c); return p.consultar ? Infinity : centimos(p.precio); }; // «consultar» al final
     var copia = cols.slice();
     if (estado.orden === 'precio-asc') copia.sort(function (a, b) { return precio(a) - precio(b); });
     else if (estado.orden === 'precio-desc') copia.sort(function (a, b) { return precio(b) - precio(a); });
@@ -326,7 +328,7 @@
   // ── cesta ──────────────────────────────────────────
   function cambiar(id, delta) {
     var p = porId[id];
-    if (!p || !p.disponible) return;
+    if (!p || !p.disponible || p.consultar) return;
     var n = Math.max(0, Math.min(maxPorProducto, (cesta[id] || 0) + delta));
     if (n) cesta[id] = n; else delete cesta[id];
     guardarCesta();
@@ -699,7 +701,7 @@
       });
       // fuera de la cesta lo que ya no existe o se ha agotado
       Object.keys(cesta).forEach(function (id) {
-        if (!porId[id] || !porId[id].disponible) delete cesta[id];
+        if (!porId[id] || !porId[id].disponible || porId[id].consultar) delete cesta[id];
         else cesta[id] = Math.min(maxPorProducto, Math.max(1, parseInt(cesta[id], 10) || 1));
       });
       guardarCesta();

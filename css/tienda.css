@@ -1076,3 +1076,7 @@ body.cesta-abierta { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .thv, .tbc-visual img { transition: none; }
 }
+
+/* productos sin precio en la web (chino): «Consultar» abre Instagram */
+.prod-precio--consultar { font-size: .85rem; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.prod-consultar { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
