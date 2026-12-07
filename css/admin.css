@@ -164,3 +164,13 @@ label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted);
   .gp-sesion span { display: none; }
   .gp-barra-der { max-width: none; }
 }
+
+/* aviso al cliente e historial */
+label small { font-weight: 400; color: var(--muted); }
+.gp-check { display: flex; align-items: center; gap: .55rem; color: var(--text); font-size: .88rem; cursor: pointer; }
+.gp-check input { width: auto; margin: 0; accent-color: var(--accent); }
+.gp-ok { color: #4ADE80; font-size: .8rem; }
+.gp-ko { color: #FF8A80 !important; font-size: .8rem; }
+.gp-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; font-size: .85rem; }
+.gp-hist li { padding-left: .8rem; border-left: 2px solid var(--line-strong); }
+.gp-hist p { margin: .3rem 0 0; white-space: pre-wrap; color: var(--muted); }

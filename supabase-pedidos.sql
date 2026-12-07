@@ -75,3 +75,12 @@ grant select on public.administradores to authenticated;
 grant execute on function public.es_admin() to authenticated;
 grant all on public.pedidos, public.administradores to service_role;
 revoke all on public.pedidos, public.administradores from anon;
+
+-- ── Cambio 2 (7/12/2026): más estados e historial de cada pedido ──
+alter table public.pedidos add column if not exists historial jsonb not null default '[]'::jsonb;
+alter table public.pedidos drop constraint if exists pedidos_estado_check;
+alter table public.pedidos add constraint pedidos_estado_check check (estado in
+  ('nuevo', 'pendiente-pago', 'pagado', 'preparando', 'enviado', 'en-reparto', 'entregado', 'incidencia', 'cancelado', 'reembolsado'));
+-- los pedidos que ya había: su historial empieza con «Recibido» en la fecha en que se hicieron
+update public.pedidos set historial = jsonb_build_array(jsonb_build_object('estado', 'nuevo', 'fecha', creado, 'por', 'web', 'mensaje', null, 'avisado', false))
+  where historial = '[]'::jsonb;

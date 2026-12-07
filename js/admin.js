@@ -11,13 +11,19 @@
   var SUPABASE_CLAVE = 'sb_publishable_pQIiCGOSzJevwWYCUs5NTg_JujyugEA';
 
   var ESTADOS = [
-    { id: 'nuevo', nombre: 'Nuevo', color: '#4CC9FF' },
+    // mismos ids que api/_lib/pedidos.mjs (ESTADOS) y supabase-pedidos.sql
+    { id: 'nuevo', nombre: 'Recibido', color: '#4CC9FF' },
     { id: 'pendiente-pago', nombre: 'Pendiente de pago', color: '#FFB347' },
-    { id: 'pagado', nombre: 'Pagado', color: '#D9A441' },
+    { id: 'pagado', nombre: 'Pago recibido', color: '#D9A441' },
+    { id: 'preparando', nombre: 'Preparando', color: '#F4D35E' },
     { id: 'enviado', nombre: 'Enviado', color: '#A88BFF' },
+    { id: 'en-reparto', nombre: 'En reparto', color: '#C77DFF' },
     { id: 'entregado', nombre: 'Entregado', color: '#4ADE80' },
-    { id: 'cancelado', nombre: 'Cancelado', color: '#8A8A93' }
+    { id: 'incidencia', nombre: 'Incidencia en el envío', color: '#FF7466' },
+    { id: 'cancelado', nombre: 'Cancelado', color: '#8A8A93' },
+    { id: 'reembolsado', nombre: 'Reembolsado', color: '#6B7280' }
   ];
+  var CERRADOS = ['entregado', 'cancelado', 'reembolsado']; // fuera de «Por hacer»
   var porEstado = {};
   ESTADOS.forEach(function (e) { porEstado[e.id] = e; });
 
@@ -106,7 +112,7 @@
   }
 
   function pasa(p) {
-    if (filtro.estado === 'activos' && (p.estado === 'entregado' || p.estado === 'cancelado')) return false;
+    if (filtro.estado === 'activos' && CERRADOS.indexOf(p.estado) !== -1) return false;
     if (filtro.estado !== 'activos' && filtro.estado !== 'todos' && p.estado !== filtro.estado) return false;
     if (filtro.q) {
       var t = normal([p.numero, p.nombre, p.correo, p.telefono, p.ciudad, p.provincia, p.cp, p.seguimiento].join(' '));
@@ -119,7 +125,7 @@
     var cuenta = { activos: 0, todos: pedidos.length };
     pedidos.forEach(function (p) {
       cuenta[p.estado] = (cuenta[p.estado] || 0) + 1;
-      if (p.estado !== 'entregado' && p.estado !== 'cancelado') cuenta.activos++;
+      if (CERRADOS.indexOf(p.estado) === -1) cuenta.activos++;
     });
     var chips = [{ id: 'activos', nombre: 'Por hacer' }].concat(ESTADOS, [{ id: 'todos', nombre: 'Todos' }]);
     $('estados').innerHTML = chips.map(function (c) {
@@ -129,7 +135,7 @@
     }).join('');
 
     var lista = pedidos.filter(pasa);
-    var suma = lista.reduce(function (s, p) { return p.estado === 'cancelado' ? s : s + p.total; }, 0);
+    var suma = lista.reduce(function (s, p) { return p.estado === 'cancelado' || p.estado === 'reembolsado' ? s : s + p.total; }, 0);
     $('resumen').textContent = lista.length + (lista.length === 1 ? ' pedido' : ' pedidos') + (lista.length ? ' · ' + euros(suma) : '');
 
     if (!pedidos.length) {
@@ -166,9 +172,13 @@
           return '<option value="' + e.id + '"' + (p.estado === e.id ? ' selected' : '') + '>' + esc(e.nombre) + '</option>';
         }).join('') + '</select></label>' +
         '<label>Nº de seguimiento <input name="seguimiento" value="' + esc(p.seguimiento || '') + '" placeholder="Correos, SEUR…" /></label>' +
-        '<label>Notas internas <textarea name="notas_internas" rows="3" placeholder="Solo las ves tú">' + esc(p.notas_internas || '') + '</textarea></label>' +
+        '<label>Mensaje para el cliente <small>(opcional, va en el correo y en su página del pedido)</small>' +
+          '<textarea name="mensaje" rows="3" placeholder="Ej.: Bizum al 6XX XXX XXX con el concepto ' + esc(p.numero) + '"></textarea></label>' +
+        '<label class="gp-check"><input type="checkbox" name="avisar" checked /> Avisar al cliente por correo</label>' +
+        '<label>Notas internas <textarea name="notas_internas" rows="2" placeholder="Solo las ves tú">' + esc(p.notas_internas || '') + '</textarea></label>' +
         '<div class="gp-acciones"><button type="submit" class="gp-btn">Guardar</button><span class="gp-guardado" id="guardado"></span></div>' +
       '</form>' +
+      historialHTML(p) +
 
       '<section class="gp-bloque"><h3>Cliente</h3>' +
         '<p><strong>' + esc(p.nombre) + '</strong></p>' +
@@ -204,22 +214,58 @@
     $('formEstado').addEventListener('submit', guardar);
   }
 
+  function historialHTML(p) {
+    var h = (p.historial || []).slice().reverse();
+    if (!h.length) return '';
+    return '<section class="gp-bloque"><h3>Historial</h3><ul class="gp-hist">' + h.map(function (x) {
+      var aviso = x.avisado === true ? '<span class="gp-ok">✉️ avisado</span>' : x.avisado === null ? '<span class="gp-ko">✉️ enviando…</span>' :
+        (x.por !== 'web' && x.avisado === false ? '<span class="gp-muted">sin aviso</span>' : '');
+      return '<li>' + etiqueta(x.estado) + ' <span class="gp-muted">' + esc(fecha(x.fecha)) + (x.por && x.por !== 'web' ? ' · ' + esc(x.por.split('@')[0]) : '') + '</span> ' + aviso +
+        (x.mensaje ? '<p>' + esc(x.mensaje) + '</p>' : '') + '</li>';
+    }).join('') + '</ul></section>';
+  }
+
+  var AVISOS = {
+    enviado: 'Guardado ✓ · correo enviado al cliente',
+    no: 'Guardado ✓',
+    dominio: 'Guardado ✓, pero el correo NO salió: falta verificar el dominio en Resend',
+    fallo: 'Guardado ✓, pero el correo NO salió (mira el log de Vercel)'
+  };
+
   async function guardar(ev) {
     ev.preventDefault();
     var f = ev.target, b = f.querySelector('button'), ok = $('guardado');
-    var cambios = {
+    var datos = {
+      id: abierto,
       estado: f.estado.value,
-      seguimiento: f.seguimiento.value.trim() || null,
-      notas_internas: f.notas_internas.value.trim() || null
+      seguimiento: f.seguimiento.value.trim(),
+      notas_internas: f.notas_internas.value.trim(),
+      mensaje: f.mensaje.value.trim(),
+      avisar: f.avisar.checked
     };
-    b.disabled = true; ok.textContent = 'Guardando…';
-    var r = await sb.from('pedidos').update(cambios).eq('id', abierto).select().single();
+    b.disabled = true; ok.textContent = datos.avisar ? 'Guardando y avisando…' : 'Guardando…';
+    var s = await sb.auth.getSession();
+    var token = s.data.session && s.data.session.access_token;
+    var d = {};
+    try {
+      var r = await fetch('/api/admin-pedido', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify(datos)
+      });
+      d = await r.json().catch(function () { return {}; });
+    } catch (e) { d = { error: 'red' }; }
     b.disabled = false;
-    if (r.error) { ok.textContent = 'Error: ' + r.error.message; return; }
-    pedidos = pedidos.map(function (p) { return p.id === r.data.id ? r.data : p; });
+    if (!d.ok) {
+      ok.textContent = 'No se ha guardado: ' + ({ sesion: 'la sesión ha caducado, vuelve a entrar', 'no-admin': 'sin permiso', red: 'sin conexión' }[d.error] || d.error || 'error');
+      ok.className = 'gp-guardado gp-ko';
+      return;
+    }
+    pedidos = pedidos.map(function (p) { return p.id === d.pedido.id ? d.pedido : p; });
     pintar();
-    abrir(r.data.id);
-    $('guardado').textContent = 'Guardado ✓';
+    abrir(d.pedido.id);
+    $('guardado').textContent = AVISOS[d.aviso] || 'Guardado ✓';
+    $('guardado').className = 'gp-guardado' + (d.aviso === 'dominio' || d.aviso === 'fallo' ? ' gp-ko' : ' gp-ok');
   }
 
   function cerrarDetalle() {

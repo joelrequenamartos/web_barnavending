@@ -695,6 +695,8 @@
       $('hechoTexto').textContent = d.confirmacion
         ? 'Te hemos mandado un correo con el resumen. En menos de 24 horas te escribimos con el total y los datos para el pago (Bizum o transferencia).'
         : 'Te escribimos en menos de 24 horas al correo que nos has dado con el total y los datos para el pago (Bizum o transferencia).';
+      var enl = $('hechoEnlace');
+      if (enl) { enl.hidden = !d.enlace; if (d.enlace) enl.href = d.enlace; }
       irPaso('hecho');
       fab.hidden = true;
       tokenPedido = false;

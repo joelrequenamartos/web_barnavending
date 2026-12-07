@@ -15,6 +15,7 @@
 // con onboarding@resend.dev Resend lo rechaza y el pedido se acepta igualmente.
 import { createHmac, timingSafeEqual, randomInt } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { enlacePedido, botonCorreo } from './_lib/pedidos.mjs';
 
 const catalogo = createRequire(import.meta.url)('../datos/productos.json');
 
@@ -94,7 +95,8 @@ async function guardarPedido(numero, c, pedido) {
           codigo: l.producto.codigo || null, cantidad: l.cantidad, precio: l.precio, total: l.total
         })),
         subtotal: pedido.subtotal, descuento: pedido.descuento || 0, codigo: pedido.codigo || null,
-        envio: pedido.envio, total: pedido.total
+        envio: pedido.envio, total: pedido.total,
+        historial: [{ estado: 'nuevo', fecha: new Date().toISOString(), por: 'web', mensaje: null, avisado: false }]
       })
     });
     if (!r.ok) console.error('Supabase no guardó el pedido', numero, r.status, await r.text().catch(() => ''));
@@ -180,7 +182,7 @@ function correoTienda(numero, c, pedido) {
   return { html, text };
 }
 
-function correoCliente(numero, c, pedido) {
+function correoCliente(numero, c, pedido, enlace) {
   const filas = pedido.lineas.map((l) =>
     `<tr><td style="padding:6px 0;">${l.cantidad} × ${esc(nombreLinea(l.producto))}</td><td style="padding:6px 0;text-align:right;white-space:nowrap;">${euros(l.total)}</td></tr>`).join('');
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#222;max-width:560px;">
@@ -191,12 +193,14 @@ function correoCliente(numero, c, pedido) {
     <tr><td style="padding:8px 0;font-weight:bold;border-top:1px solid #ddd;">Total</td><td style="padding:8px 0;text-align:right;font-weight:bold;border-top:1px solid #ddd;">${euros(pedido.total)}</td></tr>
   </table>
   <p style="color:#555;">Lo enviaremos a: ${esc(c.direccion)}, ${esc(c.cp)} ${esc(c.ciudad)} (${esc(c.provincia)}).</p>
+  ${enlace ? `<p>Te avisaremos por correo de cada paso, y puedes ver cómo va cuando quieras:</p>${botonCorreo(enlace, 'Ver mi pedido')}` : ''}
   <p style="color:#555;">Si quieres cambiar algo, responde a este correo.</p>
   <p>TCG Barna Vending</p>
 </div>`;
   const text = `¡Hola, ${c.nombre.split(' ')[0]}!\n\nHemos recibido tu pedido ${numero}. Te escribimos en menos de 24 horas con los datos para el pago (Bizum o transferencia). Todavía no tienes que pagar nada.\n\n` +
     pedido.lineas.map((l) => `${l.cantidad} × ${nombreLinea(l.producto)} — ${euros(l.total)}`).join('\n') +
-    `\nEnvío: ${pedido.envio ? euros(pedido.envio) : 'Gratis'}\nTotal: ${euros(pedido.total)}\n\nSi quieres cambiar algo, responde a este correo.\n\nTCG Barna Vending`;
+    `\nEnvío: ${pedido.envio ? euros(pedido.envio) : 'Gratis'}\nTotal: ${euros(pedido.total)}\n` +
+    (enlace ? `\nVer cómo va tu pedido: ${enlace}\n` : '') + `\nSi quieres cambiar algo, responde a este correo.\n\nTCG Barna Vending`;
   return { html, text };
 }
 
@@ -286,7 +290,7 @@ export default async function handler(req, res) {
   // Confirmación al cliente: si falla (p. ej. sin dominio verificado en Resend), el pedido ya está en tu correo.
   let confirmacion = false;
   try {
-    const cli = correoCliente(numero, c, pedido);
+    const cli = correoCliente(numero, c, pedido, guardado ? enlacePedido(numero) : null);
     const r = await enviar(secret, {
       to: [c.correo],
       reply_to: process.env.CONTACT_TO || 'tcgbarnavending@gmail.com',
@@ -298,5 +302,5 @@ export default async function handler(req, res) {
     if (!r.ok) console.warn('Confirmación al cliente no enviada', r.status);
   } catch { /* sin confirmación */ }
 
-  return res.status(200).json({ ok: true, numero, total: pedido.total, confirmacion });
+  return res.status(200).json({ ok: true, numero, total: pedido.total, confirmacion, enlace: guardado ? enlacePedido(numero) : null });
 }
