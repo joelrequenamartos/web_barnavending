@@ -3,5 +3,17 @@
     "api/pedido.mjs": {
       "includeFiles": "datos/productos.json"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/cajas-misteriosas",
+      "destination": "/tienda.html#cajas",
+      "permanent": false
+    },
+    {
+      "source": "/cajas-misteriosas/",
+      "destination": "/tienda.html#cajas",
+      "permanent": false
+    }
+  ]
 }

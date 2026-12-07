@@ -2,24 +2,6 @@
    Portada (bloque .cajas-home), aviso en tienda.html y páginas de /cajas-misteriosas
    (las genera scripts/generar-cajas.mjs). Reutiliza las tarjetas .prod de css/tienda.css. */
 
-/* ── aviso en la cabecera de la tienda ── */
-.tienda-cajas-promo {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  margin-top: 1.1rem;
-  padding: .55rem 1.1rem;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
-  color: var(--text);
-  font-size: .9rem;
-  text-decoration: none;
-  transition: border-color .2s, transform .2s;
-}
-.tienda-cajas-promo strong { color: var(--accent); }
-.tienda-cajas-promo:hover { border-color: var(--accent); transform: translateY(-1px); }
-
 /* ── migas ── */
 .caja-migas {
   font-size: .82rem;

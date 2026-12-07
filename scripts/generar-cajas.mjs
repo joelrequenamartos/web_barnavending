@@ -1,6 +1,6 @@
-// Genera las páginas de las Cajas Misteriosas a partir de datos/productos.json:
-//   cajas-misteriosas/index.html            → listado (Pokémon / Variada × Básica, Media, Premium)
-//   cajas-misteriosas/<linea>-<tamano>/index.html → ficha de cada caja
+// Genera la ficha de cada Caja Misteriosa a partir de datos/productos.json:
+//   cajas-misteriosas/<linea>-<tamano>/index.html
+// El listado está en la tienda (tienda.html#cajas); /cajas-misteriosas/ redirige allí (vercel.json).
 //
 // Uso: node scripts/generar-cajas.mjs
 // Vuelve a lanzarlo si cambias precio, valor, contenido, «¿Qué puede tocar?», foto o disponibilidad
@@ -106,7 +106,7 @@ function pagina({ titulo, descripcion, ruta, imagen, jsonld, main }) {
   <link rel="stylesheet" href="/css/cookies.css" />
   <link rel="stylesheet" href="/css/sugerencias.css" />
   <link rel="stylesheet" href="/css/tienda.css?v=${VERSION_JS}" />
-  <link rel="stylesheet" href="/css/cajas.css?v=1" />
+  <link rel="stylesheet" href="/css/cajas.css?v=2" />
   <script type="application/ld+json">
 ${JSON.stringify(jsonld, null, 2)}
   </script>
@@ -226,7 +226,7 @@ function ficha(p) {
   const ahorro = p.valor - p.precio;
   const hermanas = ordenadas(p.linea).filter((q) => q.id !== p.id);
   const main = `  <main class="tienda cajas caja-ficha${p.disponible ? '' : ' is-agotado'}" data-producto="${esc(p.id)}">
-    <nav class="caja-migas" aria-label="Estás en"><a href="/tienda.html">Tienda</a> <span aria-hidden="true">›</span> <a href="${BASE}/">Cajas Misteriosas</a> <span aria-hidden="true">›</span> <span>${esc(p.nombre)}</span></nav>
+    <nav class="caja-migas" aria-label="Estás en"><a href="/tienda.html">Tienda</a> <span aria-hidden="true">›</span> <a href="/tienda.html#cajas">Cajas Misteriosas</a> <span aria-hidden="true">›</span> <span>${esc(p.nombre)}</span></nav>
     <div class="caja-ficha-grid">
       <div class="caja-ficha-foto">
         <img src="/${esc(p.foto)}" alt="${esc(p.nombre)}" width="800" height="600" />
@@ -266,7 +266,7 @@ ${puedeTocar(p).map((g) => `            <div><dt>${esc(g.grupo)}</dt><dd>${esc(g
       <h2>Otros tamaños</h2>
       <div class="caja-ficha-otras-grid">
 ${hermanas.map((q) => `        <a href="${url(q)}"><strong>${TAMANOS[q.tamano]}</strong><span>${eur(q.precio)} · ${q.sobres} ${unidad(q)} · valor ${eur(q.valor)}</span></a>`).join('\n')}
-        <a href="${BASE}/"><strong>Ver todas</strong><span>Pokémon y Variada</span></a>
+        <a href="/tienda.html#cajas"><strong>Ver todas</strong><span>Pokémon y Variada, en la tienda</span></a>
       </div>
     </section>
 
@@ -301,5 +301,4 @@ const escribir = (rel, html) => {
   console.log('  ' + rel);
 };
 if (cajas.length !== 6) console.warn(`Ojo: hay ${cajas.length} cajas misteriosas en productos.json`);
-escribir('cajas-misteriosas/index.html', listado());
 for (const p of cajas) escribir(`cajas-misteriosas/${slug(p)}/index.html`, ficha(p));

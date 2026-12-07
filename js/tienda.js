@@ -14,16 +14,29 @@
     dragonball: { nombre: 'Dragon Ball', icono: '🐉' },
     misteriosa: { nombre: 'Caja Misteriosa', icono: '🎁' }
   };
-  var IDIOMAS = { ES: '🇪🇸 Español', JP: '🇯🇵 Japonés', KR: '🇰🇷 Coreano', EN: '🇬🇧 Inglés' };
-  // secciones del catálogo, en este orden
+  var IDIOMAS = { ES: '🇪🇸 Español', JP: '🇯🇵 Japonés', KR: '🇰🇷 Coreano', CN: '🇨🇳 Chino', EN: '🇬🇧 Inglés' };
+  // pestañas de categoría, en este orden
+  var CATEGORIAS = [
+    { id: 'todo', nombre: 'Todo', icono: '✨' },
+    { id: 'misteriosa', nombre: 'Cajas Misteriosas', icono: '🎁' },
+    { id: 'pokemon', nombre: 'Pokémon', icono: '⚡' },
+    { id: 'onepiece', nombre: 'One Piece', icono: '🏴‍☠️' },
+    { id: 'dragonball', nombre: 'Dragon Ball', icono: '🐉' }
+  ];
+  // secciones del catálogo (vista «Recomendado» sin búsqueda), en este orden
   var SECCIONES = [
+    { juego: 'misteriosa', titulo: 'Cajas Misteriosas', id: 'cajas',
+      sub: 'Sobres y cartas Art Rare japonesas por sorpresa. Siempre recibes más valor del que pagas, y valen como pedido por sí solas.' },
     { juego: 'pokemon', idioma: 'JP', titulo: 'Pokémon en japonés' },
     { juego: 'pokemon', idioma: 'KR', titulo: 'Pokémon en coreano' },
     { juego: 'pokemon', idioma: 'ES', titulo: 'Pokémon en español' },
+    { juego: 'pokemon', idioma: 'CN', titulo: 'Pokémon en chino' },
     { juego: 'onepiece', idioma: 'JP', titulo: 'One Piece en japonés' },
     { juego: 'dragonball', idioma: 'JP', titulo: 'Dragon Ball en japonés' }
   ];
   var VARIANTES = { sobre: 'Sobre', caja: 'Caja', bundle: 'Bundle' };
+  var LINEAS_CAJA = { pokemon: 'Pokémon', variada: 'Variada' };
+  var TAMANOS_CAJA = { basica: 'Básica', media: 'Media', premium: 'Premium' };
 
   var $ = function (id) { return document.getElementById(id); };
   var catalogoEl = $('catalogo'); // solo en tienda.html
@@ -35,12 +48,15 @@
   var porGrupo = {};         // grupo → colección
   var elegida = {};          // grupo → id de la variante que se ve en la tarjeta
   var cesta = leerCesta();   // id → cantidad
-  var filtro = 'todo';
+  // filtros del catálogo
+  var estado = { cat: 'todo', idioma: 'todo', formato: 'todo', q: '', disponibles: false, orden: 'destacado' };
+  var ESTADO_INICIAL = JSON.stringify(estado);
   var maxPorProducto = 20;
 
   // ── utilidades ─────────────────────────────────────
   function centimos(p) { return Math.round(Number(p) * 100); }
   function euros(c) { return (c / 100).toFixed(2).replace('.', ',') + ' €'; }
+  function eurosCorto(c) { return c % 100 ? euros(c) : (c / 100) + ' €'; }
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
@@ -102,15 +118,44 @@
       '<button type="button" data-mas="' + esc(p.id) + '" aria-label="Añadir uno"' + (n >= maxPorProducto ? ' disabled' : '') + '>+</button></div>';
   }
 
-  // Variante que se ve: la elegida, o el sobre si se puede comprar, o la primera que se pueda comprar.
+  // Variante que se ve: la elegida, o la del formato filtrado, o la primera que se pueda comprar.
+  function encajaFormato(p) {
+    if (estado.formato === 'todo') return true;
+    return estado.formato === 'sobre' ? p.variante === 'sobre' : p.variante !== 'sobre';
+  }
   function variante(col) {
     var id = elegida[col.grupo];
-    if (id && porId[id]) return porId[id];
-    return col.items.filter(function (p) { return p.disponible; })[0] || col.items[0];
+    if (id && porId[id] && encajaFormato(porId[id])) return porId[id];
+    var opciones = col.items.filter(encajaFormato);
+    if (!opciones.length) opciones = col.items;
+    return opciones.filter(function (p) { return p.disponible; })[0] || opciones[0];
   }
 
-  function tarjetaHTML(col) {
+  function urlCaja(p) { return '/cajas-misteriosas/' + p.linea + '-' + p.tamano + '/'; }
+
+  // Tarjeta de una Caja Misteriosa: valor, ahorro y enlace a su ficha.
+  function cajaHTML(p, destacada) {
+    var cuantos = cesta[p.id] ? ' <span class="prod-encesta">' + cesta[p.id] + ' en la cesta</span>' : '';
+    var cartas = (p.contenido || []).some(function (c) { return c.tipo === 'carta-ar'; });
+    return '<article class="prod caja-m' + (destacada ? ' prod--destacado' : '') + (p.disponible ? '' : ' is-agotado') +
+      '" data-grupo="' + esc(p.grupo) + '" data-juego="misteriosa" data-linea="' + esc(p.linea) + '">' +
+      '<a class="prod-foto caja-m-foto" href="' + urlCaja(p) + '" tabindex="-1" aria-hidden="true">' + fotoHTML(p) +
+        (p.etiqueta ? '<span class="prod-etiqueta">' + esc(p.etiqueta) + '</span>' : '') + '</a>' +
+      '<div class="prod-cuerpo">' +
+        '<div class="prod-tags"><span class="prod-tag">🎁 ' + esc(LINEAS_CAJA[p.linea] || '') + '</span>' +
+          '<span class="prod-idioma">' + esc(TAMANOS_CAJA[p.tamano] || '') + '</span></div>' +
+        '<h3 class="prod-nombre"><a href="' + urlCaja(p) + '">' + esc(p.nombre) + '</a></h3>' +
+        '<p class="prod-detalle">' + p.sobres + (cartas ? ' sobres y cartas' : ' sobres') + cuantos + '</p>' +
+        '<p class="caja-m-valor">Valor ' + eurosCorto(centimos(p.valor)) + ' <span>· te ahorras ' + eurosCorto(centimos(p.valor - p.precio)) + '</span></p>' +
+        '<a class="caja-m-ver" href="' + urlCaja(p) + '">Ver qué trae →</a>' +
+        '<div class="prod-pie"><span class="prod-precio">' + euros(centimos(p.precio)) + '</span>' +
+        '<div class="prod-accion">' + accionHTML(p) + '</div></div>' +
+      '</div></article>';
+  }
+
+  function tarjetaHTML(col, destacada) {
     var p = variante(col);
+    if (p.juego === 'misteriosa') return cajaHTML(p, destacada);
     var j = JUEGOS[p.juego] || JUEGOS.pokemon;
     var agotada = !col.items.some(function (q) { return q.disponible; });
     var tags = '<span class="prod-tag">' + j.icono + ' ' + j.nombre + '</span>';
@@ -126,7 +171,7 @@
         }).join('') + '</div>'
       : '';
     var cuantos = cesta[p.id] ? ' <span class="prod-encesta">' + cesta[p.id] + ' en la cesta</span>' : '';
-    return '<article class="prod' + (agotada ? ' is-agotado' : '') + (p.disponible ? '' : ' is-variante-agotada') +
+    return '<article class="prod' + (destacada ? ' prod--destacado' : '') + (agotada ? ' is-agotado' : '') + (p.disponible ? '' : ' is-variante-agotada') +
       '" data-grupo="' + esc(col.grupo) + '" data-juego="' + esc(p.juego) + '">' +
       '<div class="prod-foto">' + fotoHTML(p) +
         (p.etiqueta ? '<span class="prod-etiqueta">' + esc(p.etiqueta) + '</span>' : '') + '</div>' +
@@ -140,25 +185,118 @@
       '</div></article>';
   }
 
+  // ── búsqueda y filtros ─────────────────────────────
+  function normal(s) {
+    return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  }
+  // texto en el que se busca: nombre, código, juego, idioma, formato y, en las cajas, lo que pueden traer
+  function textoColeccion(col) {
+    if (col.texto) return col.texto;
+    var tipos = (datos.cajasMisteriosas && datos.cajasMisteriosas.tipos) || {};
+    var partes = [];
+    col.items.forEach(function (p) {
+      var j = JUEGOS[p.juego] || {};
+      partes.push(p.nombre, p.codigo, p.detalle, j.nombre, IDIOMAS[p.idioma], p.idioma, VARIANTES[p.variante]);
+      if (p.juego === 'misteriosa') {
+        partes.push('caja misteriosa sorpresa', LINEAS_CAJA[p.linea], TAMANOS_CAJA[p.tamano]);
+        (p.contenido || []).forEach(function (c) { var t = tipos[c.tipo]; if (t) partes.push(t.varios, t.puede); });
+      }
+      if (p.aniversario) partes.push('30 aniversario 30th celebration');
+    });
+    col.texto = normal(partes.filter(Boolean).join(' '));
+    return col.texto;
+  }
+  function pasaFiltros(col, sinCategoria) {
+    var p0 = col.items[0];
+    if (!sinCategoria && estado.cat !== 'todo' && p0.juego !== estado.cat) return false;
+    if (estado.idioma !== 'todo' && p0.idioma !== estado.idioma) return false;
+    if (estado.formato !== 'todo' && (p0.juego === 'misteriosa' || !col.items.some(encajaFormato))) return false;
+    if (estado.disponibles && !col.items.some(function (p) { return p.disponible && encajaFormato(p); })) return false;
+    if (estado.q) {
+      var texto = textoColeccion(col);
+      var palabras = normal(estado.q).split(/\s+/).filter(Boolean);
+      if (!palabras.every(function (w) { return texto.indexOf(w) !== -1; })) return false;
+    }
+    return true;
+  }
+  function ordenar(cols) {
+    var precio = function (c) { return centimos(variante(c).precio); };
+    var copia = cols.slice();
+    if (estado.orden === 'precio-asc') copia.sort(function (a, b) { return precio(a) - precio(b); });
+    else if (estado.orden === 'precio-desc') copia.sort(function (a, b) { return precio(b) - precio(a); });
+    else if (estado.orden === 'nombre') copia.sort(function (a, b) { return variante(a).nombre.localeCompare(variante(b).nombre, 'es'); });
+    return copia;
+  }
+  function numFiltros() {
+    return (estado.idioma !== 'todo') + (estado.formato !== 'todo') + (estado.disponibles ? 1 : 0) + (estado.orden !== 'destacado');
+  }
+
+  function pintarCategorias() {
+    var el = $('categorias');
+    if (!el) return;
+    el.innerHTML = CATEGORIAS.map(function (c) {
+      var n = colecciones.filter(function (col) {
+        return pasaFiltros(col, true) && (c.id === 'todo' || col.items[0].juego === c.id);
+      }).length;
+      var on = estado.cat === c.id;
+      return '<button type="button" class="tienda-cat' + (on ? ' is-active' : '') + (c.id === 'misteriosa' ? ' tienda-cat--cajas' : '') +
+        '" data-cat="' + c.id + '" aria-pressed="' + on + '"' + (n || on ? '' : ' disabled') + '>' +
+        '<span aria-hidden="true">' + c.icono + '</span> ' + c.nombre + ' <small>' + n + '</small></button>';
+    }).join('');
+  }
+
   function pintarCatalogo() {
     if (!catalogoEl) return;
+    var cols = colecciones.filter(function (c) { return pasaFiltros(c); });
+    var agrupar = !estado.q && estado.orden === 'destacado';
     var html = '';
-    SECCIONES.forEach(function (s) {
-      if (filtro !== 'todo' && filtro !== s.juego) return;
-      var cols = colecciones.filter(function (c) { return c.items[0].juego === s.juego && c.items[0].idioma === s.idioma; });
-      if (!cols.length) return;
-      html += '<section class="tienda-grupo"><h2 class="tienda-grupo-titulo">' + s.titulo +
-        ' <span>' + cols.length + '</span></h2><div class="tienda-grid">' +
-        cols.map(tarjetaHTML).join('') + '</div></section>';
-    });
-    catalogoEl.innerHTML = html || '<p class="tienda-cargando">No hay productos de este juego ahora mismo.</p>';
+    if (!cols.length) {
+      html = '<div class="tienda-vacio"><span aria-hidden="true">🔍</span><p>No encontramos nada' +
+        (estado.q ? ' para «' + esc(estado.q) + '»' : ' con estos filtros') + '.</p>' +
+        '<button type="button" class="btn-primary" data-limpiar>Quitar filtros</button></div>';
+    } else if (agrupar) {
+      SECCIONES.forEach(function (s) {
+        var del = cols.filter(function (c) { return c.items[0].juego === s.juego && (!s.idioma || c.items[0].idioma === s.idioma); });
+        if (!del.length) return;
+        html += '<section class="tienda-grupo' + (s.juego === 'misteriosa' ? ' tienda-grupo--cajas' : '') + '"' + (s.id ? ' id="' + s.id + '"' : '') + '>' +
+          '<h2 class="tienda-grupo-titulo">' + s.titulo + ' <span>' + del.length + '</span></h2>' +
+          (s.sub ? '<p class="tienda-grupo-sub">' + s.sub + '</p>' : '') +
+          '<div class="tienda-grid">' + del.map(function (c) { return tarjetaHTML(c); }).join('') + '</div></section>';
+      });
+    } else {
+      html = '<section class="tienda-grupo"><div class="tienda-grid">' + ordenar(cols).map(function (c) { return tarjetaHTML(c); }).join('') + '</div></section>';
+    }
+    catalogoEl.innerHTML = html;
+
+    var resumen = $('resumen');
+    if (resumen) {
+      var filtrado = JSON.stringify(estado) !== ESTADO_INICIAL;
+      resumen.innerHTML = filtrado
+        ? '<strong>' + cols.length + '</strong> ' + (cols.length === 1 ? 'producto' : 'productos') +
+          (estado.q ? ' para «' + esc(estado.q) + '»' : '') + ' · <button type="button" class="tienda-limpiar" data-limpiar>Quitar filtros</button>'
+        : '';
+    }
+    var nf = numFiltros(), num = $('filtrosNum');
+    if (num) { num.textContent = nf; num.hidden = !nf; }
+    pintarCategorias();
+  }
+
+  // Destacados: lista «destacados» de productos.json (grupos), en ese orden; no les afectan los filtros.
+  function pintarDestacados() {
+    var carril = $('destacados');
+    if (!carril) return;
+    var cols = (datos.destacados || []).map(function (g) { return porGrupo[g]; }).filter(Boolean);
+    $('destacadosWrap').hidden = !cols.length;
+    carril.innerHTML = cols.map(function (c) { return tarjetaHTML(c, true); }).join('');
   }
 
   // vuelve a pintar solo la tarjeta de una colección (al cambiar de variante o de cantidad)
+  // (puede estar dos veces: en Destacados y en el catálogo)
   function pintarTarjeta(grupo) {
-    if (!catalogoEl) return;
-    var el = catalogoEl.querySelector('.prod[data-grupo="' + CSS.escape(grupo) + '"]');
-    if (el && porGrupo[grupo]) el.outerHTML = tarjetaHTML(porGrupo[grupo]);
+    if (!porGrupo[grupo]) return;
+    document.querySelectorAll('.prod[data-grupo="' + CSS.escape(grupo) + '"]').forEach(function (el) {
+      el.outerHTML = tarjetaHTML(porGrupo[grupo], el.classList.contains('prod--destacado'));
+    });
   }
   function pintarAccion(id) { if (porId[id]) pintarTarjeta(porId[id].grupo); pintarSueltas(id); }
 
@@ -173,14 +311,15 @@
     });
   }
 
-  if (catalogoEl) catalogoEl.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-variante]');
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.prod [data-variante]');
     if (!b) return;
     var id = b.getAttribute('data-variante'), p = porId[id];
     if (!p) return;
+    var zona = b.closest('#destacados') ? $('destacados') : catalogoEl;
     elegida[p.grupo] = id;
     pintarTarjeta(p.grupo);
-    var nuevo = catalogoEl.querySelector('[data-variante="' + CSS.escape(id) + '"]');
+    var nuevo = zona && zona.querySelector('[data-variante="' + CSS.escape(id) + '"]');
     if (nuevo) nuevo.focus();
   });
 
@@ -309,6 +448,7 @@
     var id = b.getAttribute('data-add') || b.getAttribute('data-mas') || b.getAttribute('data-menos') || b.getAttribute('data-quitar');
     if (b.hasAttribute('data-quitar')) { cambiar(id, -(cesta[id] || 0)); return; }
     var enCatalogo = !!b.closest('.prod-accion');
+    var zonaFoco = b.closest('#destacados') ? $('destacados') : catalogoEl;
     var suelta = b.closest('[data-accion]');
     cambiar(id, b.hasAttribute('data-menos') ? -1 : 1);
     if (suelta) {
@@ -316,25 +456,99 @@
       if (f) f.focus();
     }
     // tras pulsar en el catálogo, el foco vuelve al control que ha sustituido al botón
-    if (enCatalogo && catalogoEl && porId[id]) {
-      var acc = catalogoEl.querySelector('.prod[data-grupo="' + CSS.escape(porId[id].grupo) + '"] .prod-accion');
+    if (enCatalogo && zonaFoco && porId[id]) {
+      var acc = zonaFoco.querySelector('.prod[data-grupo="' + CSS.escape(porId[id].grupo) + '"] .prod-accion');
       var foco = acc && (acc.querySelector(b.hasAttribute('data-menos') ? '[data-menos]' : '[data-mas]') || acc.querySelector('button'));
       if (foco) foco.focus();
     }
   });
 
-  // filtros por juego
-  document.querySelectorAll('.tienda-chip').forEach(function (chip) {
-    chip.addEventListener('click', function () {
-      filtro = chip.getAttribute('data-juego');
-      document.querySelectorAll('.tienda-chip').forEach(function (c) {
-        var on = c === chip;
-        c.classList.toggle('is-active', on);
-        c.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-      pintarCatalogo();
+  // ── controles de búsqueda y filtros ────────────────
+  function guardarEnUrl() {
+    var u = new URLSearchParams();
+    if (estado.cat !== 'todo') u.set('cat', estado.cat);
+    if (estado.q) u.set('q', estado.q);
+    if (estado.idioma !== 'todo') u.set('idioma', estado.idioma);
+    if (estado.formato !== 'todo') u.set('formato', estado.formato);
+    if (estado.disponibles) u.set('stock', '1');
+    if (estado.orden !== 'destacado') u.set('orden', estado.orden);
+    var s = u.toString();
+    try { history.replaceState(null, '', location.pathname + (s ? '?' + s : '')); } catch (e) { /* file:// */ }
+  }
+  function leerDeUrl() {
+    var u = new URLSearchParams(location.search);
+    if (u.get('cat')) estado.cat = u.get('cat');
+    if (location.hash === '#cajas') estado.cat = 'misteriosa';
+    estado.q = u.get('q') || '';
+    estado.idioma = u.get('idioma') || 'todo';
+    estado.formato = u.get('formato') || 'todo';
+    estado.disponibles = u.get('stock') === '1';
+    estado.orden = u.get('orden') || 'destacado';
+  }
+  function sincronizarControles() {
+    var q = $('buscar'); if (q && q.value !== estado.q) q.value = estado.q;
+    if ($('buscarBorrar')) $('buscarBorrar').hidden = !estado.q;
+    document.querySelectorAll('[data-idioma]').forEach(function (c) {
+      var on = c.getAttribute('data-idioma') === estado.idioma;
+      c.classList.toggle('is-active', on); c.setAttribute('aria-pressed', on);
     });
-  });
+    document.querySelectorAll('[data-formato]').forEach(function (c) {
+      var on = c.getAttribute('data-formato') === estado.formato;
+      c.classList.toggle('is-active', on); c.setAttribute('aria-pressed', on);
+    });
+    if ($('soloDisponibles')) $('soloDisponibles').checked = estado.disponibles;
+    if ($('orden')) $('orden').value = estado.orden;
+  }
+  function aplicar(cambios, subir) {
+    Object.keys(cambios).forEach(function (k) { estado[k] = cambios[k]; });
+    sincronizarControles();
+    pintarCatalogo();
+    guardarEnUrl();
+    if (subir) irAlCatalogo();
+  }
+  function irAlCatalogo() {
+    var barra = document.querySelector('.tienda-barra');
+    if (!barra) return;
+    var y = barra.getBoundingClientRect().top + window.pageYOffset - 76;
+    if (window.pageYOffset > y + 4 || window.pageYOffset < y - 4) window.scrollTo({ top: y, behavior: 'smooth' });
+  }
+
+  if (catalogoEl) {
+    var temporizador;
+    $('buscar').addEventListener('input', function (e) {
+      clearTimeout(temporizador);
+      var v = e.target.value;
+      $('buscarBorrar').hidden = !v;
+      temporizador = setTimeout(function () { aplicar({ q: v.trim() }); }, 150);
+    });
+    $('buscar').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); clearTimeout(temporizador); aplicar({ q: e.target.value.trim() }, true); e.target.blur(); }
+      if (e.key === 'Escape' && e.target.value) { e.preventDefault(); aplicar({ q: '' }); }
+    });
+    $('buscarBorrar').addEventListener('click', function () { aplicar({ q: '' }); $('buscar').focus(); });
+    $('soloDisponibles').addEventListener('change', function (e) { aplicar({ disponibles: e.target.checked }); });
+    $('orden').addEventListener('change', function (e) { aplicar({ orden: e.target.value }); });
+    $('filtrosBtn').addEventListener('click', function () {
+      var abierto = document.querySelector('.tienda-barra').classList.toggle('is-filtros');
+      this.setAttribute('aria-expanded', abierto);
+    });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cat],[data-idioma],[data-formato],[data-limpiar],[data-ir-cat],[data-desplazar]');
+      if (!b) return;
+      if (b.hasAttribute('data-cat')) aplicar({ cat: b.getAttribute('data-cat') });
+      else if (b.hasAttribute('data-idioma')) aplicar({ idioma: b.getAttribute('data-idioma') });
+      else if (b.hasAttribute('data-formato')) aplicar({ formato: b.getAttribute('data-formato') });
+      else if (b.hasAttribute('data-limpiar')) aplicar(JSON.parse(ESTADO_INICIAL), true);
+      else if (b.hasAttribute('data-ir-cat')) {
+        e.preventDefault();
+        var vacio = JSON.parse(ESTADO_INICIAL); vacio.cat = b.getAttribute('data-ir-cat');
+        aplicar(vacio, true);
+      } else if (b.hasAttribute('data-desplazar')) {
+        var carril = $('destacados');
+        carril.scrollBy({ left: Number(b.getAttribute('data-desplazar')) * carril.clientWidth * 0.85, behavior: 'smooth' });
+      }
+    });
+  }
 
   // ── pedir por Instagram: copia el resumen y abre el chat ──
   function resumenTexto() {
@@ -444,6 +658,7 @@
       cesta = {};
       guardarCesta();
       pintarCatalogo();
+      pintarDestacados();
       pintarSueltas();
       pintarCesta();
       form.reset();
@@ -489,7 +704,13 @@
       });
       guardarCesta();
       if (d.aviso) { var a = $('tiendaAviso'); a.textContent = d.aviso; a.hidden = false; }
+      if (catalogoEl) {
+        leerDeUrl();
+        sincronizarControles();
+        pintarDestacados();
+      }
       pintarCatalogo();
+      if (catalogoEl && (location.hash === '#cajas' || location.search)) setTimeout(irAlCatalogo, 60);
       pintarSueltas();
       pintarCesta();
     })

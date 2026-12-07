@@ -3,6 +3,7 @@
   "minimoSobres": 5,
   "minimoSobresAniversario": 3,
   "maxPorProducto": 20,
+  "destacados": ["caja-misteriosa-pokemon-media", "30th-celebration-jp", "caja-misteriosa-variada-media", "30th-celebration-kr", "ninja-spinner-jp", "op16-the-time-of-battle-jp", "dragon-ball-heroes-extra-2-jp", "abyss-eye-jp"],
   "cajasMisteriosas": {"tipos": {
     "pokemon-kr": {"uno": "sobre Pokémon coreano", "varios": "sobres Pokémon coreano", "grupo": "Pokémon coreano", "puede": "Mega Brave, Nihil Zero o Storm Emerald"},
     "pokemon-jp": {"uno": "sobre Pokémon japonés", "varios": "sobres Pokémon japonés", "grupo": "Pokémon japonés", "puede": "Mega Brave, Mega Symphonia, Abyss Eye, Nihil Zero o Ninja Spinner"},
