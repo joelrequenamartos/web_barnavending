@@ -91,6 +91,12 @@
     .capas { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
     .capas .caja-svg { position: absolute; left: 0; bottom: 0; }
     .capas .caja-svg.frente { z-index: 20; }
+    /* solo se ve lo que queda por encima del borde delantero de la abertura (y=60/85 de 170):
+       así los sobres nacen dentro de la caja y nunca asoman por debajo */
+    .sobres {
+      position: absolute; inset: 0; z-index: 10;
+      clip-path: polygon(-300% -400%, 400% -400%, 400% 35.3%, 85% 35.3%, 50% 50%, 15% 35.3%, -300% 35.3%);
+    }
     .sobre {
       position: absolute; left: 50%; bottom: var(--base);
       width: calc(46px * var(--s)); height: calc(84px * var(--s));
@@ -420,7 +426,7 @@
       const sobres = muestra(c, n).map((p, i, arr) => sobreHTML(p, i, arr.length, s, retardo + .15 + i * .09)).join('');
       return `<div class="escena ${cls}" style="${alto ? `height:${alto}px;` : ''}">
         <div class="capas" style="width:${ancho}px;height:${ancho * .85}px;--s:${s};--base:${(ancho * .85 * 75 / 170).toFixed(1)}px">
-          ${caja(c.linea, ancho, 'fondo')}${sobres}${caja(c.linea, ancho, 'frente')}
+          ${caja(c.linea, ancho, 'fondo')}<div class="sobres">${sobres}</div>${caja(c.linea, ancho, 'frente')}
         </div></div>`;
     }
 
