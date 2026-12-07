@@ -9,7 +9,7 @@
 //   CONTACT_TO      destinatario (opcional, por defecto tcgbarnavending@gmail.com)
 //   CONTACT_FROM    remitente (opcional, por defecto onboarding@resend.dev)
 //   SUPABASE_SECRET_KEY  clave secreta de Supabase (opcional): si está, cada pedido se guarda también en la
-//                        tabla «pedidos» (se ve en /gestion-pedidos). Sin ella, solo correo, como antes.
+//                        tabla «pedidos» (se ve en /admin). Sin ella, solo correo, como antes.
 // El pedido se da por bueno si se guarda en Supabase O llega el correo a la tienda: basta con uno de los dos.
 // El correo de confirmación al cliente solo sale si Resend tiene un dominio verificado y CONTACT_FROM lo usa;
 // con onboarding@resend.dev Resend lo rechaza y el pedido se acepta igualmente.

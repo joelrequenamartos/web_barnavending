@@ -1,4 +1,4 @@
-// Gestión de pedidos (/gestion-pedidos): lista los pedidos guardados por api/pedido.mjs en Supabase
+// Gestión de pedidos (/admin): lista los pedidos guardados por api/pedido.mjs en Supabase
 // y deja cambiar su estado, el nº de seguimiento y unas notas internas.
 //
 // La clave de aquí es la «publishable» de Supabase: es pública a propósito. Lo que protege los pedidos son las
