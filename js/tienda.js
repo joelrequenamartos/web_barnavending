@@ -106,11 +106,15 @@
   // ── novedades y preventas ──
   // En productos.json: «nuevo»: "2026-12-10" (cuándo llegó; sale «Nuevo» durante DIAS_NUEVO días)
   //                    «preventa»: "2027-01-15" (fecha de salida; hasta entonces sale «Preventa», luego «Nuevo»)
+  // Apagado por ahora (el usuario lo pidió el 11/12/2026): pon true para que vuelvan las etiquetas,
+  // la sección «Novedades y preventas» y las novedades del escaparate.
+  var NOVEDADES_ACTIVAS = false;
   var DIAS_NUEVO = 30;
   var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   function aFecha(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }
   function fechaCorta(f) { return f.getDate() + ' ' + MESES[f.getMonth()]; }
   function novedad(p) {
+    if (!NOVEDADES_ACTIVAS) return null;
     var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
     var sale = aFecha(p.preventa);
     if (sale && sale > hoy) return { tipo: 'preventa', fecha: sale };

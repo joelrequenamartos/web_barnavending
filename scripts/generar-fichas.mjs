@@ -233,3 +233,17 @@ for (const [grupo, items] of colecciones) {
   fs.writeFileSync(path.join(dir, grupo, 'index.html'), ficha(grupo, items));
 }
 console.log(`${colecciones.size} fichas en tienda/<grupo>/index.html`);
+
+// ── sitemap.xml: las fichas van entre dos marcas y se rehacen cada vez ──
+{
+  const f = path.join(RAIZ, 'sitemap.xml');
+  let xml = fs.readFileSync(f, 'utf8');
+  const INI = '  <!-- fichas de la tienda: las genera scripts/generar-fichas.mjs -->', FIN = '  <!-- /fichas de la tienda -->';
+  const hoy = new Date().toISOString().slice(0, 10);
+  const bloque = [INI, ...[...colecciones.keys()].filter((g) => /^[a-z0-9-]+$/.test(g)).map((g) =>
+    `  <url>\n    <loc>${DOMINIO}/tienda/${g}/</loc>\n    <lastmod>${hoy}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`), FIN].join('\n');
+  const i = xml.indexOf(INI), j = xml.indexOf(FIN);
+  xml = i >= 0 && j > i ? xml.slice(0, i) + bloque + xml.slice(j + FIN.length) : xml.replace('</urlset>', bloque + '\n</urlset>');
+  fs.writeFileSync(f, xml);
+  console.log('sitemap.xml actualizado');
+}

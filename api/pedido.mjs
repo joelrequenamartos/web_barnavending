@@ -140,7 +140,10 @@ function montarLineas(items) {
 }
 
 // «preventa»: "AAAA-MM-DD" en productos.json → en el pedido se indica mientras no haya salido
+// (apagado por ahora, igual que en js/tienda.js: NOVEDADES_ACTIVAS)
+const PREVENTAS_ACTIVAS = false;
 function preventa(p) {
+  if (!PREVENTAS_ACTIVAS) return '';
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.preventa || '');
   if (!m) return '';
   const sale = new Date(Date.UTC(+m[1], m[2] - 1, +m[3]));

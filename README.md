@@ -1,6 +1,6 @@
 # TCG Barna Vending — Web
 
-Landing page estática de [TCG Barna Vending](https://tcgbarnavending.com): máquinas vending de trading cards (Pokémon TCG, One Piece TCG, Dragon Ball SCG) en Barcelona.
+Landing page estática de [TCG Barna Vending](https://tcgbarnavending.es): máquinas vending de trading cards (Pokémon TCG, One Piece TCG, Dragon Ball SCG) en Barcelona.
 
 ## Estructura
 
