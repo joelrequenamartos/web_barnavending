@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="css/tienda.css?v=6" />
   <link rel="stylesheet" href="css/cajas.css?v=3" />
   <link rel="stylesheet" href="css/caja-animada.css?v=1" />
+  <link rel="stylesheet" href="css/tienda2.css?v=1" />
 </head>
 <body class="pagina-tienda">
 
@@ -68,15 +69,24 @@
           <a href="pedido" class="tienda-hero-link">📦 Consultar mi pedido</a>
         </div>
       </div>
-      <div class="tienda-hero-visual" aria-hidden="true">
-        <img class="thv thv-1" src="imagenes/30th/caja-30th-celebration.webp" alt="" />
-        <img class="thv thv-2" src="imagenes/cajas-misteriosas/pokemon-media.svg" alt="" />
-        <img class="thv thv-3" src="imagenes/30th/sobre-30th-celebration.webp" alt="" />
-      </div>
+      <!-- ESCAPARATE: novedades y destacados, uno a uno (lo pinta js/tienda.js) -->
+      <div class="tienda-escaparate" id="escaparate" aria-roledescription="carrusel" aria-label="Novedades y destacados" hidden></div>
     </header>
 
     <!-- Aviso de precios de ejemplo: sale solo si datos/productos.json tiene «aviso» -->
     <p class="tienda-aviso" id="tiendaAviso" hidden></p>
+
+    <!-- NOVEDADES Y PREVENTAS: productos con «nuevo» o «preventa» en datos/productos.json -->
+    <section class="tienda-destacados tienda-novedades" id="novedadesWrap" aria-labelledby="novedadesTitulo" hidden>
+      <div class="tienda-bloque-cab">
+        <h2 id="novedadesTitulo"><span aria-hidden="true">✨</span> Novedades y preventas</h2>
+        <div class="tienda-flechas">
+          <button type="button" class="tienda-flecha" data-desplazar="-1" aria-label="Ver novedades anteriores">&larr;</button>
+          <button type="button" class="tienda-flecha" data-desplazar="1" aria-label="Ver más novedades">&rarr;</button>
+        </div>
+      </div>
+      <div class="tienda-carril" id="novedades" tabindex="-1"></div>
+    </section>
 
     <!-- DESTACADOS: los elige la lista «destacados» de datos/productos.json -->
     <section class="tienda-destacados" id="destacadosWrap" aria-labelledby="destacadosTitulo" hidden>
@@ -125,7 +135,8 @@
         </button>
       </div>
       <div class="tienda-cats" id="categorias" role="group" aria-label="Categoría"></div>
-      <div class="tienda-filtros-panel" id="filtrosPanel">
+      <div class="tienda-filtros-panel" id="filtrosPanel" role="group" aria-label="Filtros">
+        <div class="tfp-cab"><strong>Filtros</strong><button type="button" class="tfp-cerrar" data-filtros-cerrar aria-label="Cerrar filtros">&times;</button></div>
         <div class="tfp-grupo" role="group" aria-label="Idioma">
           <span class="tfp-titulo">Idioma</span>
           <button type="button" class="tienda-chip is-active" data-idioma="todo" aria-pressed="true">Todos</button>
@@ -151,8 +162,13 @@
             </select>
           </label>
         </div>
+        <div class="tfp-pie">
+          <button type="button" class="tfp-borrar" data-limpiar data-solo-filtros>Borrar filtros</button>
+          <button type="button" class="btn-primary tfp-ver" data-filtros-cerrar>Ver <span id="filtrosVer">productos</span></button>
+        </div>
       </div>
     </div>
+    <div class="tienda-filtros-velo" id="filtrosVelo" hidden></div>
 
     <p class="tienda-resumen" id="resumen" role="status" aria-live="polite"></p>
 
@@ -280,7 +296,7 @@
   <script src="js/navbar.js" defer></script>
   <script src="js/cookie-consent.js" defer></script>
   <script src="js/caja-animada.js?v=1" defer></script>
-  <script src="js/tienda.js?v=8" defer></script>
+  <script src="js/tienda.js?v=9" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

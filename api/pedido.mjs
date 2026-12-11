@@ -139,8 +139,15 @@ function montarLineas(items) {
   return { lineas, subtotal, envio, total: subtotal + envio };
 }
 
+// «preventa»: "AAAA-MM-DD" en productos.json → en el pedido se indica mientras no haya salido
+function preventa(p) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.preventa || '');
+  if (!m) return '';
+  const sale = new Date(Date.UTC(+m[1], m[2] - 1, +m[3]));
+  return sale > new Date() ? ` · PREVENTA, sale el ${m[3]}/${m[2]}/${m[1]}` : '';
+}
 const nombreLinea = (p) => p.variante === 'misteriosa' ? p.nombre :
-  `${p.nombre} · ${p.variante === 'sobre' ? 'sobre' : String(p.detalle || '').toLowerCase()}${p.idioma ? ` (${p.idioma})` : ''}`;
+  `${p.nombre} · ${p.variante === 'sobre' ? 'sobre' : String(p.detalle || '').toLowerCase()}${p.idioma ? ` (${p.idioma})` : ''}${preventa(p)}`;
 
 function correoTienda(numero, c, pedido) {
   const filas = pedido.lineas.map((l) => `
