@@ -348,7 +348,9 @@
   function pintarDestacados() {
     var carril = $('destacados');
     if (!carril) return;
-    var cols = (datos.destacados || []).map(function (g) { return porGrupo[g]; }).filter(Boolean);
+    // las Cajas Misteriosas ya tienen su banner justo debajo: aquí no se repiten
+    var cols = (datos.destacados || []).map(function (g) { return porGrupo[g]; })
+      .filter(function (c) { return c && c.items[0].juego !== 'misteriosa'; });
     $('destacadosWrap').hidden = !cols.length;
     carril.innerHTML = cols.map(function (c) { return tarjetaHTML(c, true); }).join('');
   }
