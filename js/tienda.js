@@ -317,7 +317,8 @@
         var plegar = s.juego !== 'misteriosa' && estado.idioma === 'todo' && del.length > POR_SECCION;
         if (plegar && !abiertas[clave]) { resto = del.length - POR_SECCION; del = del.slice(0, POR_SECCION); }
         html += '<section class="tienda-grupo' + (s.juego === 'misteriosa' ? ' tienda-grupo--cajas' : '') + '"' + ' id="' + (s.id || 'sec-' + clave) + '">' +
-          '<h2 class="tienda-grupo-titulo">' + s.titulo + ' <span>' + (del.length + resto) + '</span></h2>' +
+          '<h2 class="tienda-grupo-titulo">' + (s.idioma ? '<i class="tgt-bandera" aria-hidden="true">' + (IDIOMAS[s.idioma] || '').split(' ')[0] + '</i>' : '') +
+            '<b>' + s.titulo + '</b><span>' + (del.length + resto) + ' ' + (del.length + resto === 1 ? 'producto' : 'productos') + '</span></h2>' +
           (s.sub ? '<p class="tienda-grupo-sub">' + s.sub + '</p>' : '') +
           '<div class="tienda-grid">' + del.map(function (c) { return tarjetaHTML(c); }).join('') + '</div>' +
           (plegar ? '<div class="tienda-ver-todo"><button type="button" class="tienda-ver-todo-btn" data-ver-todo="' + clave + '" aria-expanded="' + !resto + '">' +
@@ -731,9 +732,16 @@
     $('buscarBorrar').addEventListener('click', function () { aplicar({ q: '' }); $('buscar').focus(); });
     $('soloDisponibles').addEventListener('change', function (e) { aplicar({ disponibles: e.target.checked }); });
     $('orden').addEventListener('change', function (e) { aplicar({ orden: e.target.value }); });
-    // Filtros: en ordenador se despliegan bajo la barra; en el móvil suben como una hoja desde abajo.
+    // Filtros: en ordenador van en un menú lateral fijo; en el móvil y la tableta suben como una hoja desde abajo.
     var barraEl = document.querySelector('.tienda-barra');
-    var movil = window.matchMedia('(max-width: 760px)');
+    var movil = window.matchMedia('(max-width: 1023px)');
+    // las categorías van en la barra en el móvil y arriba del menú lateral en ordenador
+    function colocarCategorias() {
+      var cats = $('categorias'), destino = movil.matches ? barraEl : $('catsLateral');
+      if (cats && destino && cats.parentNode !== destino) destino.appendChild(cats);
+    }
+    colocarCategorias();
+    movil.addEventListener('change', colocarCategorias);
     function filtros(abrir) {
       barraEl.classList.toggle('is-filtros', abrir);
       $('filtrosBtn').setAttribute('aria-expanded', String(abrir));

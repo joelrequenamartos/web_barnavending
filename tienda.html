@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="css/tienda.css?v=6" />
   <link rel="stylesheet" href="css/cajas.css?v=3" />
   <link rel="stylesheet" href="css/caja-animada.css?v=1" />
-  <link rel="stylesheet" href="css/tienda2.css?v=1" />
+  <link rel="stylesheet" href="css/tienda2.css?v=2" />
 </head>
 <body class="pagina-tienda">
 
@@ -135,46 +135,54 @@
         </button>
       </div>
       <div class="tienda-cats" id="categorias" role="group" aria-label="Categoría"></div>
-      <div class="tienda-filtros-panel" id="filtrosPanel" role="group" aria-label="Filtros">
-        <div class="tfp-cab"><strong>Filtros</strong><button type="button" class="tfp-cerrar" data-filtros-cerrar aria-label="Cerrar filtros">&times;</button></div>
-        <div class="tfp-grupo" role="group" aria-label="Idioma">
-          <span class="tfp-titulo">Idioma</span>
-          <button type="button" class="tienda-chip is-active" data-idioma="todo" aria-pressed="true">Todos</button>
-          <button type="button" class="tienda-chip" data-idioma="JP" aria-pressed="false">🇯🇵 Japonés</button>
-          <button type="button" class="tienda-chip" data-idioma="KR" aria-pressed="false">🇰🇷 Coreano</button>
-          <button type="button" class="tienda-chip" data-idioma="ES" aria-pressed="false">🇪🇸 Español</button>
-          <button type="button" class="tienda-chip" data-idioma="CN" aria-pressed="false">🇨🇳 Chino</button>
-        </div>
-        <div class="tfp-grupo" role="group" aria-label="Formato">
-          <span class="tfp-titulo">Formato</span>
-          <button type="button" class="tienda-chip is-active" data-formato="todo" aria-pressed="true">Todo</button>
-          <button type="button" class="tienda-chip" data-formato="sobre" aria-pressed="false">Sobres</button>
-          <button type="button" class="tienda-chip" data-formato="caja" aria-pressed="false">Cajas precintadas</button>
-        </div>
-        <div class="tfp-grupo tfp-grupo--fila">
-          <label class="tienda-switch"><input type="checkbox" id="soloDisponibles" /><span aria-hidden="true"></span> Solo con stock</label>
-          <label class="tienda-orden"><span>Ordenar</span>
-            <select id="orden">
-              <option value="destacado">Recomendado</option>
-              <option value="precio-asc">Precio: de menor a mayor</option>
-              <option value="precio-desc">Precio: de mayor a menor</option>
-              <option value="nombre">Nombre (A-Z)</option>
-            </select>
-          </label>
-        </div>
-        <div class="tfp-pie">
-          <button type="button" class="tfp-borrar" data-limpiar data-solo-filtros>Borrar filtros</button>
-          <button type="button" class="btn-primary tfp-ver" data-filtros-cerrar>Ver <span id="filtrosVer">productos</span></button>
-        </div>
-      </div>
     </div>
     <div class="tienda-filtros-velo" id="filtrosVelo" hidden></div>
 
-    <p class="tienda-resumen" id="resumen" role="status" aria-live="polite"></p>
+    <!-- FILTROS (menú lateral en ordenador, hoja desde abajo en el móvil) + CATÁLOGO -->
+    <div class="tienda-cuerpo">
+      <aside class="tienda-lateral" aria-label="Filtros">
+        <div class="tienda-filtros-panel" id="filtrosPanel" role="group" aria-label="Filtros">
+          <div class="tfp-cab"><strong>Filtros</strong><button type="button" class="tfp-cerrar" data-filtros-cerrar aria-label="Cerrar filtros">&times;</button></div>
+          <div class="tfp-grupo tfp-grupo--cats" id="catsLateral"><span class="tfp-titulo">Categoría</span></div>
+          <div class="tfp-grupo" role="group" aria-label="Idioma">
+            <span class="tfp-titulo">Idioma</span>
+            <button type="button" class="tienda-chip is-active" data-idioma="todo" aria-pressed="true">Todos</button>
+            <button type="button" class="tienda-chip" data-idioma="JP" aria-pressed="false">🇯🇵 Japonés</button>
+            <button type="button" class="tienda-chip" data-idioma="KR" aria-pressed="false">🇰🇷 Coreano</button>
+            <button type="button" class="tienda-chip" data-idioma="ES" aria-pressed="false">🇪🇸 Español</button>
+            <button type="button" class="tienda-chip" data-idioma="CN" aria-pressed="false">🇨🇳 Chino</button>
+          </div>
+          <div class="tfp-grupo" role="group" aria-label="Formato">
+            <span class="tfp-titulo">Formato</span>
+            <button type="button" class="tienda-chip is-active" data-formato="todo" aria-pressed="true">Todo</button>
+            <button type="button" class="tienda-chip" data-formato="sobre" aria-pressed="false">Sobres</button>
+            <button type="button" class="tienda-chip" data-formato="caja" aria-pressed="false">Cajas precintadas</button>
+          </div>
+          <div class="tfp-grupo tfp-grupo--fila">
+            <label class="tienda-switch"><input type="checkbox" id="soloDisponibles" /><span aria-hidden="true"></span> Solo con stock</label>
+            <label class="tienda-orden"><span>Ordenar</span>
+              <select id="orden">
+                <option value="destacado">Recomendado</option>
+                <option value="precio-asc">Precio: de menor a mayor</option>
+                <option value="precio-desc">Precio: de mayor a menor</option>
+                <option value="nombre">Nombre (A-Z)</option>
+              </select>
+            </label>
+          </div>
+          <div class="tfp-pie">
+            <button type="button" class="tfp-borrar" data-limpiar data-solo-filtros>Borrar filtros</button>
+            <button type="button" class="btn-primary tfp-ver" data-filtros-cerrar>Ver <span id="filtrosVer">productos</span></button>
+          </div>
+        </div>
+      </aside>
+      <div class="tienda-principal">
+        <p class="tienda-resumen" id="resumen" role="status" aria-live="polite"></p>
 
-    <!-- CATÁLOGO: lo pinta js/tienda.js a partir de datos/productos.json -->
-    <div id="catalogo" class="tienda-catalogo">
-      <p class="tienda-cargando">Cargando productos…</p>
+        <!-- CATÁLOGO: lo pinta js/tienda.js a partir de datos/productos.json -->
+        <div id="catalogo" class="tienda-catalogo">
+          <p class="tienda-cargando">Cargando productos…</p>
+        </div>
+      </div>
     </div>
 
     <!-- CÓMO FUNCIONA -->
@@ -296,7 +304,7 @@
   <script src="js/navbar.js" defer></script>
   <script src="js/cookie-consent.js" defer></script>
   <script src="js/caja-animada.js?v=1" defer></script>
-  <script src="js/tienda.js?v=10" defer></script>
+  <script src="js/tienda.js?v=11" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
