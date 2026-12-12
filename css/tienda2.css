@@ -65,6 +65,16 @@
 .prod-pie { padding-top: .9rem; align-items: flex-end; }
 .prod-precios { display: flex; flex-direction: column; gap: .05rem; min-width: 0; }
 .prod-precio { font-size: 1.25rem; line-height: 1.1; }
+.prod-pie { gap: .6rem; }
+.prod-precios { flex: 1 1 auto; }
+.prod-accion { flex: none; }
+/* «Precio a consultar»: texto pequeño que cabe junto al botón, nunca tachado */
+.prod-precios .prod-precio--consultar,
+.prod.is-variante-agotada .prod-precios .prod-precio--consultar,
+.prod.is-agotado .prod-precios .prod-precio--consultar {
+  font: 600 .8rem/1.25 var(--font-body); color: var(--muted); letter-spacing: 0;
+  text-decoration: none; white-space: normal;
+}
 .prod-porsobre { font-size: .72rem; color: var(--accent); font-weight: 600; }
 .prod-precios .prod-encesta { margin: .15rem 0 0; font-size: .72rem; }
 .prod-add { display: inline-flex; align-items: center; gap: .35rem; }
